@@ -1,0 +1,666 @@
+{
+  "name": "Sub - Higgsfield Consistant Character Photo (Template)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://fnf.higgsfield.ai/jobs/text2image-soul",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/plain, */*"
+            },
+            {
+              "name": "accept-language",
+              "value": "en-US,en;q=0.9,de-DE;q=0.8,de;q=0.7"
+            },
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $json.jwt }}"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "dnt",
+              "value": "1"
+            },
+            {
+              "name": "origin",
+              "value": "https://higgsfield.ai"
+            },
+            {
+              "name": "pragma",
+              "value": "no-cache"
+            },
+            {
+              "name": "priority",
+              "value": "u=1, i"
+            },
+            {
+              "name": "referer",
+              "value": "https://higgsfield.ai/"
+            },
+            {
+              "name": "sec-ch-ua",
+              "value": "\"Not)A;Brand\";v=\"8\", \"Chromium\";v=\"138\", \"Google Chrome\";v=\"138\""
+            },
+            {
+              "name": "sec-ch-ua-mobile",
+              "value": "?0"
+            },
+            {
+              "name": "sec-ch-ua-platform",
+              "value": "\"macOS\""
+            },
+            {
+              "name": "sec-fetch-dest",
+              "value": "empty"
+            },
+            {
+              "name": "sec-fetch-mode",
+              "value": "cors"
+            },
+            {
+              "name": "sec-fetch-site",
+              "value": "same-site"
+            },
+            {
+              "name": "user-agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "cookie",
+              "value": "__client_uat=1746434430;__client_uat_FQWayshe=1746434430;"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"params\": {\n    \"quality\": \"1080p\",\n    \"aspect_ratio\": \"16:9\",\n    \"prompt\": \"{{ $('When Executed by Another Workflow').item.json.character_prompt.replace(/\\n/g, '\\\\n') }}\",\n    \"enhance_prompt\": true,\n    \"style_id\": \"464ea177-8d40-4940-8d9d-b438bab269c7\",\n    \"style_strength\": 0.6,\n    \"custom_reference_id\": \"{{ $('When Executed by Another Workflow').item.json.character_id }}\",\n    \"custom_reference_strength\": 0.9,\n    \"seed\": 208070,\n    \"width\": 2048,\n    \"height\": 1152,\n    \"steps\": 50,\n    \"batch_size\": 4,\n    \"sample_shift\": 4,\n    \"sample_guide_scale\": 4,\n    \"negative_prompt\": \"\",\n    \"version\": 3\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -180,
+        680
+      ],
+      "id": "49ed820f-82b7-4db9-96d8-c5ce78c79984",
+      "name": "Create Job"
+    },
+    {
+      "parameters": {
+        "url": "=https://fnf.higgsfield.ai/job-sets/{{ $('Create Job').item.json.job_sets[0].id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json, text/plain, */*"
+            },
+            {
+              "name": "accept-language",
+              "value": "en-US,en;q=0.9,de-DE;q=0.8,de;q=0.7"
+            },
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $json.jwt }}"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "dnt",
+              "value": "1"
+            },
+            {
+              "name": "origin",
+              "value": "https://higgsfield.ai"
+            },
+            {
+              "name": "pragma",
+              "value": "no-cache"
+            },
+            {
+              "name": "priority",
+              "value": "u=1, i"
+            },
+            {
+              "name": "referer",
+              "value": "https://higgsfield.ai/"
+            },
+            {
+              "name": "sec-ch-ua",
+              "value": "\"Google Chrome\";v=\"135\", \"Not-A.Brand\";v=\"8\", \"Chromium\";v=\"135\""
+            },
+            {
+              "name": "sec-ch-ua-mobile",
+              "value": "?0"
+            },
+            {
+              "name": "sec-ch-ua-platform",
+              "value": "\"macOS\""
+            },
+            {
+              "name": "sec-fetch-dest",
+              "value": "empty"
+            },
+            {
+              "name": "sec-fetch-mode",
+              "value": "cors"
+            },
+            {
+              "name": "sec-fetch-site",
+              "value": "same-site"
+            },
+            {
+              "name": "user-agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "cookie",
+              "value": "__client_uat=1746434430;__client_uat_FQWayshe=1746434430;"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        680
+      ],
+      "id": "514ed42a-9a8f-48ff-ba6d-752a9a25f206",
+      "name": "Get Job"
+    },
+    {
+      "parameters": {
+        "content": "### Create Consistant Character Photo\n",
+        "height": 440,
+        "width": 420,
+        "color": 5
+      },
+      "id": "da19ef16-6130-4d12-a6b5-bf024b64955a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -440,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Download Result\n",
+        "height": 440,
+        "width": 640,
+        "color": 4
+      },
+      "id": "e5af2661-cecb-4325-97f7-df9376066c23",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://clerk.higgsfield.ai/v1/client/sessions/{{ $json.session_id }}/tokens",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "__clerk_api_version",
+              "value": "2025-04-10"
+            },
+            {
+              "name": "_clerk_js_version",
+              "value": "5.68.0"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "*/*"
+            },
+            {
+              "name": "accept-language",
+              "value": "en-US,en;q=0.9,de-DE;q=0.8,de;q=0.7"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "dnt",
+              "value": "1"
+            },
+            {
+              "name": "origin",
+              "value": "https://higgsfield.ai"
+            },
+            {
+              "name": "pragma",
+              "value": "no-cache"
+            },
+            {
+              "name": "priority",
+              "value": "u=1, i"
+            },
+            {
+              "name": "referer",
+              "value": "https://higgsfield.ai/"
+            },
+            {
+              "name": "sec-ch-ua",
+              "value": "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not/A)Brand\";v=\"24\""
+            },
+            {
+              "name": "sec-ch-ua-mobile",
+              "value": "?0"
+            },
+            {
+              "name": "sec-ch-ua-platform",
+              "value": "\"macOS\""
+            },
+            {
+              "name": "sec-fetch-dest",
+              "value": "empty"
+            },
+            {
+              "name": "sec-fetch-mode",
+              "value": "cors"
+            },
+            {
+              "name": "sec-fetch-site",
+              "value": "same-site"
+            },
+            {
+              "name": "user-agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "cookie",
+              "value": "={{ $json.cookie }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "organization_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -380,
+        680
+      ],
+      "id": "1697f3b7-2a9d-49f5-ba57-f155bf3ca917",
+      "name": "Get AUTH"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d36b3a65-426a-41fc-8f2a-ab0d7743fc26",
+              "leftValue": "={{ $json.jobs[0].status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        680
+      ],
+      "id": "1a2b5fe9-616a-4de7-b1bc-0beb73329f32",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://clerk.higgsfield.ai/v1/client/sessions/{{ $('Higgsfield API Key').item.json.session_id }}/tokens",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "__clerk_api_version",
+              "value": "2025-04-10"
+            },
+            {
+              "name": "_clerk_js_version",
+              "value": "5.68.0"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "*/*"
+            },
+            {
+              "name": "accept-language",
+              "value": "en-US,en;q=0.9,de-DE;q=0.8,de;q=0.7"
+            },
+            {
+              "name": "cache-control",
+              "value": "no-cache"
+            },
+            {
+              "name": "dnt",
+              "value": "1"
+            },
+            {
+              "name": "origin",
+              "value": "https://higgsfield.ai"
+            },
+            {
+              "name": "pragma",
+              "value": "no-cache"
+            },
+            {
+              "name": "priority",
+              "value": "u=1, i"
+            },
+            {
+              "name": "referer",
+              "value": "https://higgsfield.ai/"
+            },
+            {
+              "name": "sec-ch-ua",
+              "value": "\"Google Chrome\";v=\"137\", \"Chromium\";v=\"137\", \"Not/A)Brand\";v=\"24\""
+            },
+            {
+              "name": "sec-ch-ua-mobile",
+              "value": "?0"
+            },
+            {
+              "name": "sec-ch-ua-platform",
+              "value": "\"macOS\""
+            },
+            {
+              "name": "sec-fetch-dest",
+              "value": "empty"
+            },
+            {
+              "name": "sec-fetch-mode",
+              "value": "cors"
+            },
+            {
+              "name": "sec-fetch-site",
+              "value": "same-site"
+            },
+            {
+              "name": "user-agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "cookie",
+              "value": "={{ $('Higgsfield API Key').item.json.cookie }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "organization_id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        680
+      ],
+      "id": "101d22e2-6d7a-4995-850d-f2e23226668a",
+      "name": "Get AUTH1"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        360,
+        880
+      ],
+      "id": "8a43025b-9781-4e1a-b603-e0a8e9b84bc7",
+      "name": "Wait",
+      "webhookId": "e826ce4d-a6a4-48a6-b2eb-4deb7b56ada4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "034579d7-372f-475f-a05b-20b22d416fac",
+              "name": "output",
+              "value": "={{ $('Get Job').item.json.jobs[0].results.raw.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        680
+      ],
+      "id": "f5ea6161-3a3c-4e8e-a80a-d0e42b396212",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "character_prompt"
+            },
+            {
+              "name": "character_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -820,
+        680
+      ],
+      "id": "2ccc8241-99be-4b34-adcf-cf7e75fb72df",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "813ba50d-3394-42c7-b89b-cb37590136fa",
+              "name": "session_id",
+              "value": "<session id>",
+              "type": "string"
+            },
+            {
+              "id": "71af9a20-900f-4d6d-8e35-03598144bb4c",
+              "name": "cookie",
+              "value": "<cookie>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -600,
+        680
+      ],
+      "id": "b8160535-ad62-4aa0-9ff1-e473b3906abf",
+      "name": "Higgsfield API Key"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "character_prompt": "man sitting in a yacht",
+          "character_id": "8843e62d-26ab-4363-b6bc-9b9ef1276f2c"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Create Job": {
+      "main": [
+        [
+          {
+            "node": "Get AUTH1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get AUTH": {
+      "main": [
+        [
+          {
+            "node": "Create Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Job": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get AUTH1": {
+      "main": [
+        [
+          {
+            "node": "Get Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get AUTH1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Higgsfield API Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Higgsfield API Key": {
+      "main": [
+        [
+          {
+            "node": "Get AUTH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "194ed314-68c3-4530-91c3-a1206154203a",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "mWzc9DJ4tfA5ys8n",
+  "tags": []
+}

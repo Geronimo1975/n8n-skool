@@ -1,0 +1,1019 @@
+{
+  "name": "Lead Caller - TEMPLATE",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        272
+      ],
+      "id": "5ef9f443-a2be-4787-bbf9-301bacdf2dc9",
+      "name": "Start Calling List"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Consent",
+              "lookupValue": "true"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Waiting to be called"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        96
+      ],
+      "id": "12962c83-527b-4e14-b8de-45f427b72826",
+      "name": "Uncontacted leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        96
+      ],
+      "id": "70bb4aa4-e76b-4006-8e5e-a84aafd6aa45",
+      "name": "Loop Over Leads"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Call Service Setup').item.json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"{{ $('Call Service Setup').item.json.assistantId }}\",\n  \"phoneNumberId\": \"{{ $('Call Service Setup').item.json.phoneNumberId }}\",\n  \"customer\": {\n    \"number\": \"{{ $('Loop Over Leads').item.json['Phone Number'] }}\",\n    \"name\": \"{{ $('Loop Over Leads').item.json['First Name'] }}\"\n  },\n  \"assistantOverrides\": {\n      \"variableValues\": {\n        \"firstName\": \"{{ $('Loop Over Leads').item.json['First Name'] }}\",\n        \"lastName\": \"{{ $('Loop Over Leads').item.json['Last Name'] }}\",\n        \"reason\": \"{{ $('Loop Over Leads').item.json.Reason }}\",\n        \"sheets_row\": {{ $('Uncontacted leads').item.json.row_number }}\n      }\n    }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        928,
+        240
+      ],
+      "id": "ce90dfc4-ddf8-407e-bfdd-de36d2a49993",
+      "name": "Initiate Call"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "037e528e-3dcb-4e1a-815f-a05b8f5fd2a7",
+              "name": "assistantId",
+              "value": "<assistantId from VAPI.AI>",
+              "type": "string"
+            },
+            {
+              "id": "aeff9d49-e8ca-44c3-b7c1-67bdf61f3f73",
+              "name": "phoneNumberId",
+              "value": "<phoneNumberId from VAPI.AI>",
+              "type": "string"
+            },
+            {
+              "id": "27a3a440-90ee-45fa-b6cd-26a75c708f02",
+              "name": "apiKey",
+              "value": "<apiKey from VAPI.AI>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        96
+      ],
+      "id": "89ab811e-c1ee-4b72-8eac-85dbaa046754",
+      "name": "Call Service Setup"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fc578d73-f11d-407c-9366-e95ad4c16fd8",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        608
+      ],
+      "id": "9ee27de8-6852-4b8b-8823-5e304963862a",
+      "name": "End Of Call",
+      "webhookId": "fc578d73-f11d-407c-9366-e95ad4c16fd8"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "Status": "Calling",
+            "Callback Url": "={{$execution.resumeUrl}}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Consent",
+              "displayName": "Consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reached?",
+              "displayName": "Reached?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Interested?",
+              "displayName": "Interested?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Callback Url",
+              "displayName": "Callback Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        240
+      ],
+      "id": "64c482fc-5ca7-48d5-be96-aafc769892e5",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the transcript.\n\n{{ $('End Of Call').item.json.body.message.artifact.transcript }}\n\nReason the call was ended: {{ $('End Of Call').item.json.body.message.endedReason }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a transcript analyzer. Read the call transcript and return ONLY valid JSON.\n\nGoal\nExtract outcome data for a sales follow-up.\n\nReturn JSON with these fields:\n{\n  \"reached\": \"yes|no\",\n  \"interest\": \"yes|no|unsure|null\",\n  \"timingPreference\": \"this_week|next_week|later|none|null\",\n  \"timingNote\": \"string|null\",\n  \"followUpAction\": \"send_booking_link|follow_up_later|do_not_contact|no_action|null\",\n  \"note\": \"string|null\"\n}\n\nIf reached=\"no\", return exactly:\n{\n  \"reached\": \"no\",\n  \"interest\": \"\",\n  \"timingPreference\": \"\",\n  \"timingNote\": \"\",\n  \"followUpAction\": \"\",\n  \"note\": \"\"\n}\nDo not add any other text.\n\nRules\n• reached = \"yes\" only if the prospect clearly engaged (not voicemail, not dead air, not wrong number). If \"voicemail\" then the lead wasn't reached! If not reached you leave the other fields empty.\n\n\n• interest:\n  - \"yes\" if they confirm interest\n  - \"no\" if they reject / ask to stop\n  - \"unsure\" if they are ambiguous or only “maybe”\n• timingPreference:\n  - this_week / next_week / later if they state it\n  - none if not mentioned or not reached\n• timingNote: short, practical (e.g. \"next week afternoons\", \"in 3 weeks\", \"busy, call back Friday\").\n• followUpAction:\n  - send_booking_link if they want this week and agree to link/SMS\n  - follow_up_later if next_week or later\n  - do_not_contact if they opt out / stop\n  - no_action if not reached or unclear\n• note: 1 short sentence with anything important (questions, objections, constraints). Empty string if none.\n\nIf not reached (voicemail/no answer), set:\nreached=\"no\", interest=\"unsure\", timingPreference=\"none\", timingNote=\"\", followUpAction=\"no_action\", note=\"\" "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        608
+      ],
+      "id": "3d99f3e0-b919-4531-907c-b250cc298398",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"reached\": \"yes|no\",\n  \"interest\": \"yes|no|unsure|null\",\n  \"timingPreference\": \"this_week|next_week|later|none|null\",\n  \"timingNote\": \"string|null\",\n  \"followUpAction\": \"send_booking_link|follow_up_later|do_not_contact|no_action|null\",\n  \"note\": \"string|null\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        784
+      ],
+      "id": "a9c45d67-e7cb-4a51-b55a-878b6981cb20",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "## Call Flow\n",
+        "height": 480,
+        "width": 1360,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "787cae8e-999c-4dfc-8eda-93c06a6dcfec",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Call Analyze Flow",
+        "height": 464,
+        "width": 1360,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "af788e43-d797-4d63-b74a-2b832216318e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone Number",
+              "lookupValue": "={{ $('End Of Call').item.json.body.message.call.customer.number }}"
+            },
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Call Ended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        608
+      ],
+      "id": "fb852f2d-48dc-4acd-b3e0-083299202053",
+      "name": "Get Callback",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        224,
+        784
+      ],
+      "id": "65704d97-e0b3-402e-90da-b3f64016cc07",
+      "name": "LLM",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        240
+      ],
+      "id": "026af4eb-3296-45db-925d-13310061b24f",
+      "name": "Wait For Call To Finish",
+      "webhookId": "a772934f-909e-4e88-bac3-2f3be95b6ff9"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Callback Url'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1152,
+        608
+      ],
+      "id": "21253644-4f65-4188-9e24-b5f315e2497d",
+      "name": "Next Call"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bd306c7a-c648-4c9c-9366-ebba6894e464",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        96
+      ],
+      "id": "1e867c15-ddca-4928-83f9-2d60635839f1",
+      "name": "Start Workflow",
+      "webhookId": "bd306c7a-c648-4c9c-9366-ebba6894e464"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Analyzing Call",
+            "row_number": "={{ $('End Of Call').item.json.body.message.assistant.variableValues.sheets_row }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Consent",
+              "displayName": "Consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reached?",
+              "displayName": "Reached?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Interested?",
+              "displayName": "Interested?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Time Preference",
+              "displayName": "Time Preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Follow Up",
+              "displayName": "Follow Up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Callback Url",
+              "displayName": "Callback Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        608
+      ],
+      "id": "95431b99-9460-4e64-b7e8-37bfe09ee85a",
+      "name": "Update Status - Analyzing",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vkiFvds0igbOyPuLfhx7Isn4yHd7SqPd6Mdj9UwfzFk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Call Ended",
+            "Reached?": "={{ $json.output.reached }}",
+            "Interested?": "={{ $json.output.interest }}",
+            "Time Preference": "={{ $json.output.timingPreference }}",
+            "Follow Up": "={{ $json.output.followUpAction }}",
+            "Note": "={{ [$json.output.timingNote, $json.output.note].filter(Boolean).join(' || ') }}",
+            "row_number": "={{ $('End Of Call').item.json.body.message.assistant.variableValues.sheets_row }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Consent",
+              "displayName": "Consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reached?",
+              "displayName": "Reached?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interested?",
+              "displayName": "Interested?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time Preference",
+              "displayName": "Time Preference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow Up",
+              "displayName": "Follow Up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Note",
+              "displayName": "Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Callback Url",
+              "displayName": "Callback Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        608
+      ],
+      "id": "b13010b7-0ed0-471e-a8db-ebf2eb9df995",
+      "name": "Update Status - Ended Call",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start Calling List": {
+      "main": [
+        [
+          {
+            "node": "Call Service Setup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uncontacted leads": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Leads": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initiate Call": {
+      "main": [
+        [
+          {
+            "node": "Wait For Call To Finish",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Service Setup": {
+      "main": [
+        [
+          {
+            "node": "Uncontacted leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Initiate Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "End Of Call": {
+      "main": [
+        [
+          {
+            "node": "Update Status - Analyzing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update Status - Ended Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Callback": {
+      "main": [
+        [
+          {
+            "node": "Next Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Call To Finish": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Workflow": {
+      "main": [
+        [
+          {
+            "node": "Call Service Setup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status - Ended Call": {
+      "main": [
+        [
+          {
+            "node": "Get Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status - Analyzing": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "f015b78a-32c4-4f23-aff7-1651c2679d23",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "zMCUhyHUwjmpxA73",
+  "tags": []
+}

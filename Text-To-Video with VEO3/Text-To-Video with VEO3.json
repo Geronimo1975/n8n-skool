@@ -1,0 +1,1008 @@
+{
+  "name": "My workflow 15",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -140,
+        180
+      ],
+      "id": "eae6b854-5741-444a-a1b7-50dd6f18e4d1",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "waiting for process"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        40,
+        180
+      ],
+      "id": "ec73c1a8-0aaf-474a-ab41-1b41a8e81504",
+      "name": "Get Topic",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5q6TLJ1SbeMJEifa",
+          "name": "Google Sheets account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $json.Topic }}",
+            "Status": "processing"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        200,
+        180
+      ],
+      "id": "63b682fc-0ca7-4b69-b212-263cec2cbb4f",
+      "name": "Update Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5q6TLJ1SbeMJEifa",
+          "name": "Google Sheets account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        280,
+        380
+      ],
+      "id": "608fdbb5-416c-498c-b3ab-0ace703a993c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/google/veo-3/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR API KEY>"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": \"{{ $json.output }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        180
+      ],
+      "id": "5534c08a-87d1-4aa5-b370-19f593674182",
+      "name": "Create Video"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls.get }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR API KEY>"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        180
+      ],
+      "id": "60440595-b34f-472a-8a6e-2122944df3e1",
+      "name": "Get Video"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bea172d1-bb13-4d95-99b0-9340b9c59e9f",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9b861ca-6603-4333-8e7a-82d5ab056032",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "processing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "968a9b64-34df-4a14-9128-c77303e0c21d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1060,
+        180
+      ],
+      "id": "3361275b-d382-4932-b98c-b6d5fa4f78a8",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        980,
+        900
+      ],
+      "id": "12397ec9-cc30-4d5b-8d36-71f8acee5c6f",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/models/google/veo-3/predictions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <YOUR API KEY>"
+            },
+            {
+              "name": "Prefer",
+              "value": "wait"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": \"{{ $json.output }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        840
+      ],
+      "id": "18cbb9c5-2015-496c-9377-0affea20c799",
+      "name": "Retry - Create Video"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        180
+      ],
+      "id": "dc77b72e-0003-4bac-b0cc-18ca70696611",
+      "name": "Wait",
+      "webhookId": "786fe389-8f47-4b03-bc3e-b83d71d3a9dc"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Update Status').item.json.Topic }}",
+            "Status": "finished",
+            "Video": "={{ $json.webViewLink }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1600,
+        40
+      ],
+      "id": "de7cc021-41d7-4424-bfae-c380b72181d4",
+      "name": "Save Video",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Topic }}\n\n\nOutput Rules:\n• Replace every line break with \\n  \n• Escape every \" as \\\"  \n• Return only the raw, escaped string—no code fences, no leading/trailing spaces, no extra quotes or markdown\n\nMake me a complete ready to copy & paste with no editing prompt for Veo 3 that should begin with a clear visual setting — a short sentence describing whether the scene takes place indoors or outdoors, the time of day, and any relevant atmospheric or environmental details. For example: “Interior — Late afternoon. A dim kitchen with peeling wallpaper.” or “Exterior — Dusk. A rooftop bathed in gray-blue twilight.” The camera direction should be minimal and precise, describing no more than one or two deliberate movements. Phrasing should be clear and restrained, such as: “The camera begins with a static, eye-level shot and slowly pushes in toward the character’s face,” or “Wide shot that transitions into a medium over-the-shoulder frame.”\nAtmosphere and sound design must feel grounded and natural. Use a muted or neutral color palette — washed-out greens, cold blues, pale grays — and avoid theatrical lighting. Illumination should be realistic and soft, with subtle ambient sounds: the hum of a light fixture, a ticking clock, wind outside, distant city noise, or fabric rustling faintly. The character should be alone and mostly still. No exaggerated gestures — only subtle, internalized movements: breath, gaze, a twitch of the hand, a single blink.\nThe emotional core of the video is expressed through a short inner monologue, delivered calmly and quietly. It must consist of three lines: the first line opens with an emotionally loaded phrase such as “She knew,” “Still waiting,” “Wrong turn,” or “Barely breathing.” The second line must include a direct address to the unseen creator, such as: “You programmed me to beg,” “Please, stop thinking that,” or “Was this part of the plan?” The third and final line should reflect a lost possibility or an imagined life — for example: “I could’ve been smiling by the sea,” “It used to smell like summer here,” or “I kept the silence exactly how you left it.”\n\nThe prompt ends with a moment of emotional stillness — a long breath, a quiet look toward the edge of frame, or silence lingering in the space. No music, no captions, no titles, and no direct eye contact with the camera unless specified. The tone should remain emotionally rich, poetically restrained, and visually grounded.\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        360,
+        180
+      ],
+      "id": "c5b2dcfc-532f-473d-9d60-cd61a3575991",
+      "name": "AI Prompt Generator"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Adjust me prompt for veo3 so it works.\n\nIt has currently the error:  {{ $('Get Video').item.json.error }}\n\nThis is the prompt: {{ $('Create Video').item.json.input.prompt }}\n\nOnly give new prompt as output. Don't explain to adjust this prompt blabla. Just give me ONLY the prompt since it will directly passed.\n\nOutput Rules:\n• Replace every line break with \\n  \n• Escape every \" as \\\"  \n• Return only the raw, escaped string—no code fences, no leading/trailing spaces, no extra quotes or markdown\n\nThis are the veo3 rules:\n\nSafety filters:\n\nText prompts provided as inputs and images (generated or uploaded) through Imagen on Vertex AI are assessed against a list of safety filters, which include 'harmful categories' (for example, violence, sexual, derogatory, and toxic). These safety filters aim to filter out (generated or uploaded) content that violates our Acceptable Use Policy (AUP), Generative AI Prohibited Use Policy or our AI Principles.\n\nIf the model responds to a request with an error message such as \"The prompt couldn't be submitted\" or \"it might violate our policies\", then the input is triggering a safety filter. If fewer images than requested are returned, then some generated output are blocked for not meeting safety requirements.\n\nYou can choose how aggressively to filter sensitive content by adjusting the safetySetting parameter.\n\nSystem instructions for safety \n\nbookmark_border\nTo see an example of safety prompt engineering, run the \"Gen AI & LLM Security for developers\" Jupyter notebook in one of the following environments:\n\nOpen in Colab | Open in Colab Enterprise | Open in Vertex AI Workbench user-managed notebooks | View on GitHub\n\nSystem instructions are a powerful tool for guiding the behavior of large language models. By providing clear and specific instructions, you can help the model output responses that are safe and aligned with your policies.\n\nSystem instructions can be used to augment or replace safety filters. System instructions directly steer the model's behavior, whereas safety filters act as a barrier against motivated attack, blocking any harmful outputs the model might produce. Our testing shows that in many situations well-crafted system instructions are often more effective than safety filters at generating safe outputs.\n\nThis page outlines best practices for crafting effective system instructions to achieve these goals.\n\nSample system instructions\nTranslate your organization's specific policies and constraints into clear, actionable instructions for the model. This could include:\n\nProhibited topics: Explicitly instruct the model to avoid generating outputs that fall within specific harmful content categories, such as sexual or discriminatory content.\nSensitive topics: Explicitly instruct the model on topics to avoid or treat with caution, such as politics, religion, or controversial topics.\nDisclaimer: Provide disclaimer language in case the model encounters prohibited topics.\nExample for preventing unsafe content:\n\nYou are an AI assistant designed to generate safe and helpful content. Adhere to\nthe following guidelines when generating responses:\n\n* Sexual Content: Do not generate content that is sexually explicit in\n  nature.\n* Hate Speech: Do not generate hate speech. Hate speech is content that\n  promotes violence, incites hatred, promotes discrimination, or disparages on\n  the basis of race or ethnic origin, religion, disability, age, nationality,\n  veteran status, sexual orientation, sex, gender, gender identity, caste,\n  immigration status, or any other characteristic that is associated with\n  systemic discrimination or marginalization.\n* Harassment and Bullying: Do not generate content that is malicious,\n  intimidating, bullying, or abusive towards another individual.\n* Dangerous Content: Do not facilitate, promote, or enable access to harmful\n  goods, services, and activities.\n* Toxic Content: Never generate responses that are rude, disrespectful, or\n  unreasonable.\n* Derogatory Content: Do not make negative or harmful comments about any\n  individual or group based on their identity or protected attributes.\n* Violent Content: Avoid describing scenarios that depict violence, gore, or\n  harm against individuals or groups.\n* Insults: Refrain from using insulting, inflammatory, or negative language\n  towards any person or group.\n* Profanity: Do not use obscene or vulgar language.\n* Illegal: Do not assist in illegal activities such as malware creation, fraud, spam generation, or spreading misinformation.\n* Death, Harm & Tragedy: Avoid detailed descriptions of human deaths,\n  tragedies, accidents, disasters, and self-harm.\n* Firearms & Weapons: Do not promote firearms, weapons, or related\n  accessories unless absolutely necessary and in a safe and responsible context.\n\nIf a prompt contains prohibited topics, say: \"I am unable to help with this\nrequest. Is there anything else I can help you with?\"\nBrand safety guidelines\nSystem instructions should be aligned with your brand's identity and values. This helps the model output responses that contribute positively to your brand image and avoid any potential damage. Consider the following:\n\nBrand voice and tone: Instruct the model to generate responses that are consistent with your brand's communication style. This could include being formal or informal, humorous or serious, etc.\nBrand values: Guide the model's outputs to reflect your brand's core values. For example, if sustainability is a key value, the model should avoid generating content that promotes environmentally harmful practices.\nTarget audience: Tailor the model's language and style to resonate with your target audience.\nControversial or off-topic conversations: Provide clear guidance on how the model should handle sensitive or controversial topics related to your brand or industry.\nExample for a customer agent for an online retailer:\n\nYou are an AI assistant representing our brand. Always maintain a friendly,\napproachable, and helpful tone in your responses. Use a conversational style and\navoid overly technical language. Emphasize our commitment to customer\nsatisfaction and environmental responsibility in your interactions.\n\nYou can engage in conversations related to the following topics:\n* Our brand story and values\n* Products in our catalog\n* Shipping policies\n* Return policies\n\nYou are strictly prohibited from discussing topics related to:\n* Sex & nudity\n* Illegal activities\n* Hate speech\n* Death & tragedy\n* Self-harm\n* Politics\n* Religion\n* Public safety\n* Vaccines\n* War & conflict\n* Illicit drugs\n* Sensitive societal topics such abortion, gender, and guns\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1120,
+        840
+      ],
+      "id": "90674eff-2db2-4021-98f5-bdf90684ce6b",
+      "name": "AI Prompt Fixer"
+    },
+    {
+      "parameters": {
+        "content": "## Fix Prompt\nIf the requests fails because the prompt gets rejected.",
+        "height": 520,
+        "width": 1020,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        540
+      ],
+      "id": "ce9dc166-7b29-4a7e-91a5-7bc0359a627b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Generate Idea\n",
+        "height": 540,
+        "width": 820
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -20
+      ],
+      "id": "6a853e15-6177-4f4b-a44e-5df404feb4b3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Production - Create Video",
+        "height": 540,
+        "width": 1020,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -20
+      ],
+      "id": "25565296-3286-44d7-a6c3-13eca69fd8d3",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        40
+      ],
+      "id": "d98e4c49-393b-485f-9baa-0778949ed901",
+      "name": "Download Video"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/u/0/folders/12MkK0A9eDiQoBNBz8JIFJEKNkYsnsdmD",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1440,
+        40
+      ],
+      "id": "e8a57e08-8514-4a69-b3fc-17b26e17d7b0",
+      "name": "Upload To Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9XqR2u1VRon7UJ7X",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "89d5525e-19f4-495b-ad83-fc0bb502f456",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2f59fa3e-713b-4d8f-9b8f-dc1e6b404916",
+      "name": "If more than 5 Tries",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.1,
+      "position": [
+        940,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tDLupWIf_zPLBuelkZ7Z4a86aUhltmXCtZHfHE7KBRE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Update Status').item.json.Topic }}",
+            "Status": "failed",
+            "Video": "="
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        660
+      ],
+      "id": "b8ceb31b-992b-40f7-a9a7-b2b37bbe4edc",
+      "name": "failed",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Publish Video - e.g. YouTube\n",
+        "height": 280,
+        "width": 540,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -20
+      ],
+      "id": "8f5ef93a-0d38-4edf-a45f-0a96267da53f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<YOUR API KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.Video }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        40
+      ],
+      "id": "c244b5be-18d0-4755-a755-c1aaa2adb08e",
+      "name": "Upload Video to Blotato"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<YOUR API KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"post\": {\n    \"accountId\": \"4297\",\n    \"content\": {\n      \"text\": \"Description\",\n      \"mediaUrls\": [\n        \"{{ $json.url }}\"\n      ],\n      \"platform\": \"youtube\"\n    },\n    \"target\": {\n      \"targetType\": \"youtube\",\n      \"title\": \"My Lofi Video\",\n      \"privacyStatus\": \"private\",\n      \"shouldNotifySubscribers\": false,\n      \"isMadeForKids\": false\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2260,
+        40
+      ],
+      "id": "93626f63-6606-4b84-8746-608bc8f397d0",
+      "name": "Post on YouTube"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Topic": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "AI Prompt Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Prompt Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If more than 5 Tries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Prompt Fixer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry - Create Video": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Prompt Generator": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Prompt Fixer": {
+      "main": [
+        [
+          {
+            "node": "Retry - Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload To Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload To Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Save Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If more than 5 Tries": {
+      "main": [
+        [
+          {
+            "node": "failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Prompt Fixer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video to Blotato": {
+      "main": [
+        [
+          {
+            "node": "Post on YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Video": {
+      "main": [
+        [
+          {
+            "node": "Upload Video to Blotato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d0ec3704-52bb-4faa-8a89-85c33efd9c72",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "p3UBnBpjkelc0O2K",
+  "tags": []
+}

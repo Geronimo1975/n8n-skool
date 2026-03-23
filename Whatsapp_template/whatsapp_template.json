@@ -1,0 +1,156 @@
+
+100%
+{
+  "name": "Simple WhatsApp Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -160
+      ],
+      "id": "b8cb8015-56a0-4ad7-b199-6cab2e24828a",
+      "name": "WhatsApp Trigger",
+      "webhookId": "35ae755a-1be7-4fe0-9c23-56f62e0c08b6",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "H0h2SOHrdhqc5la7",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are my assistant. Reply concisely to this message from  {{ $json.contacts[0].profile.name }}: {{ $json.messages[0].text.body }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        200,
+        -160
+      ],
+      "id": "d358c9ef-5cf8-482d-af9f-c5b8391240aa",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        100
+      ],
+      "id": "6afab718-087e-4235-bd11-5f4d8caa7792",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 🪜 Generate a Permanent Token for your \"Send WhatsApp Message\" node.\n\n1. Go to [https://business.facebook.com/](https://business.facebook.com/)\n2. Click on \"Business Settings\"\n3. Under \"Users\" select \"System users\"\n4. Create a new \"System user name\", give it any name and as \"System user role\" you choose \"admin\"\n5. Click than \"Generate new token\"\n6. Select the App you recently created on in your business portfolio\n7. For Token expiration choose \"never\". Click generate token.\n8. Use this token for the WhatsApp \n\n\nPermissions needed for System User:\n   - `whatsapp_business_management`\n   - `whatsapp_business_messaging`\n   - `business_management`\n\n\n\n\nTroubleshooting:\n\nWhen you receive a error when trying to send WhatsApp messages make sure that your app is under \"Assigned assets\" for the freshly created \"System user\".",
+        "height": 980,
+        "width": 780,
+        "color": 3
+      },
+      "id": "46f5ed19-32df-4d2b-ab4b-f1279e09877d",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1140,
+        -400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "629996113528965",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        620,
+        -160
+      ],
+      "id": "378fe853-1d3b-4b8d-b28b-7784349bf959",
+      "name": "Send WhatsApp Message",
+      "webhookId": "455104a9-a820-4e2c-a1d9-eeacccf7b58a",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DupjcAKAxFTmOE6y",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7c0df237-7598-49fe-91be-77d6df6c28bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "OFTYRgDHBZHYXe3p",
+  "tags": []
+}

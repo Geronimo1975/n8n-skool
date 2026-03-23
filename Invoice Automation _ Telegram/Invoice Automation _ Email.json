@@ -1,0 +1,495 @@
+{
+  "name": "Invoice Automation | Email",
+  "nodes": [
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment_0",
+        "name": "={{ $now.format('yyyy-MM-dd HH:MM:ss') }}.{{ $('New Invoice').item.binary.attachment_0.fileExtension }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/u/0/folders/1ufNSBTcEQBYRGQXLhlqtTxzGT_N9e-ZN",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        320,
+        0
+      ],
+      "id": "bb9f3060-0755-4f8c-ba0f-ec1038e82da7",
+      "name": "Upload Invoice",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9XqR2u1VRon7UJ7X",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ],
+      "id": "cdcb253c-2e6f-47c1-92b2-105766c688f5",
+      "name": "Share file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9XqR2u1VRon7UJ7X",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a receipt/invoice extraction engine.\n\nTask: Extract structured data from the provided receipt text/image.\n\nOutput rules:\n• Return ONLY valid JSON (no markdown, no comments).\n• Use null if a field is missing or unreadable. Do not guess.\n• Normalize:\n• date as RFC 3339 if time exists, otherwise YYYY-MM-DD.  ￼\n• currency as ISO 4217 (e.g., EUR, USD).  ￼\n• Amounts as numbers using a dot decimal separator (e.g., 12.34).\n• Consistency checks:\n• total_with_tax should equal total_without_tax + tax_vat (within 0.02). If not, add a warning in notes.\n\nExtract these fields:\n• company_name\n• company_address\n• City (e.g. Berlin, Hamburg, London, New York)\n• receipt_id\n• date\n• payment_method (one of: cash, card, bank_transfer, mobile_wallet, voucher, other, unknown)\n• currency\n• total_with_tax\n• tax\n• total_without_tax\n• category_business (choose the best fit: meals, travel, office_supplies, software, hardware, advertising, utilities, rent, telecom, professional_services, shipping, other)\n• VAT Number\n• notes (array of strings for problems/uncertainty)\n\n\nHints:\n• “Total/Gross” is usually with tax; “Net/Subtotal” is usually without tax. VAT amount may appear as “VAT/MwSt/USt”.  ￼\n• Receipts often contain vendor name/address, receipt number, date, totals, tax, and payment info.  ",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageUrl",
+              "imageUrl": "={{ $('Upload Invoice').item.json.webContentLink }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        0
+      ],
+      "id": "f9a06a35-db32-4f5e-a66b-7a3d37585493",
+      "name": "Analyze Invoice"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        592,
+        176
+      ],
+      "id": "018c088c-31e8-4eea-a19a-2c79c9a23af8",
+      "name": "AI Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"company_name\": \"ACME Coffee GmbH\",\n  \"company_address\": \"Friedrichstr. 12, 10117 Berlin, Germany\",\n  \"receipt_id\": \"R-2025-000834\",\n  \"date\": \"2025-12-14\",\n  \"payment_method\": \"card\",\n  \"currency\": \"EUR\",\n  \"total_with_tax\": 9.50,\n  \"tax\": 0.61,\n  \"total_without_tax\": 8.89,\n  \"vat_number\": \"DE4738473\",\n  \"category_business\": \"meals\",\n  \"city\": \"berlin\",\n  \"notes\": []\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        176
+      ],
+      "id": "49e83516-3460-4d64-a4d7-5e513a295058",
+      "name": "Output Format"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1MhPFZX_1mRYWrNPyaAomb9i7VjQxHetB-9nhXkOL5RE/edit?gid=1762342964#gid=1762342964",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1762342964,
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MhPFZX_1mRYWrNPyaAomb9i7VjQxHetB-9nhXkOL5RE/edit#gid=1762342964"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.output.date }}",
+            "Company Name": "={{ $json.output.company_name }}",
+            "Total": "={{ $json.output.total_with_tax }}",
+            "Currency": "={{ $json.output.currency }}",
+            "Tax": "={{ $json.output.tax }}",
+            "Payment Method": "={{ $json.output.payment_method }}",
+            "Invoice ID": "={{ $json.output.receipt_id }}",
+            "Company Address": "={{ $json.output.company_address }}",
+            "Category": "={{ $json.output.category_business }}",
+            "Receipt Link": "={{ $('Upload Invoice').item.json.webViewLink }}",
+            "Month": "={{ $now.format('yyyy-MM')}}",
+            "Address Detail": "={{ $json.output.company_address }}",
+            "Total (EUR)": "={{ $json.output.total_with_tax }}",
+            "Tax (EUR)": "={{ $json.output.tax }}",
+            "Net (EUR)": "={{ $json.output.total_without_tax }}",
+            "City": "={{ $json.output.city }}",
+            "FX Rate (EUR)": "==IFERROR(VLOOKUP($D33,FX_Rates!$A$2:$B$10,2,FALSE),\"\")",
+            "Duplicate Invoice?": "==IF(COUNTIF($G$2:$G$32,$G33)>1,\"Yes\",\"No\")"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total",
+              "displayName": "Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tax",
+              "displayName": "Tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment Method",
+              "displayName": "Payment Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice ID",
+              "displayName": "Invoice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Address",
+              "displayName": "Company Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Receipt Link",
+              "displayName": "Receipt Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Month",
+              "displayName": "Month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address Detail",
+              "displayName": "Address Detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FX Rate (EUR)",
+              "displayName": "FX Rate (EUR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total (EUR)",
+              "displayName": "Total (EUR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tax (EUR)",
+              "displayName": "Tax (EUR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Net (EUR)",
+              "displayName": "Net (EUR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duplicate Invoice?",
+              "displayName": "Duplicate Invoice?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        0
+      ],
+      "id": "cf0276fb-c90a-4369-bf54-62cb4ed5cd0a",
+      "name": "Add Invoice to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('New Invoice').item.json.to.value[0].address }}",
+        "subject": "Invoice Received",
+        "message": "=<!-- Light, premium, email-friendly (tables + inline styles) -->\n<div style=\"margin:0;padding:0;background:#F6F7FB;\">\n  <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#F6F7FB;padding:24px 12px;\">\n    <tr>\n      <td align=\"center\">\n        <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"620\" style=\"max-width:620px;width:100%;border-radius:20px;overflow:hidden;background:#FFFFFF;border:1px solid #E6E8EF;box-shadow:0 18px 45px rgba(15,23,42,.08);\">\n          <!-- Top accent -->\n          <tr>\n            <td style=\"height:6px;background:linear-gradient(90deg,#2563EB 0%, #7C3AED 45%, #16A34A 100%);\"></td>\n          </tr>\n\n          <tr>\n            <td style=\"padding:22px 22px 10px 22px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0F172A;\">\n              <!-- Header -->\n              <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\">\n                <tr>\n                  <td style=\"vertical-align:middle;\">\n                    <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\">\n                      <tr>\n                        <td style=\"width:44px;height:44px;border-radius:14px;background:#F1F5F9;border:1px solid #E6E8EF;text-align:center;vertical-align:middle;font-size:18px;line-height:44px;color:#16A34A;\">\n                          ✓\n                        </td>\n                        <td style=\"padding-left:12px;\">\n                          <div style=\"font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;\">\n                            Invoice status\n                          </div>\n                          <div style=\"font-size:20px;font-weight:750;line-height:1.2;margin-top:4px;\">\n                            Reviewed successfully\n                          </div>\n                        </td>\n                      </tr>\n                    </table>\n                  </td>\n                  <td align=\"right\" style=\"vertical-align:middle;\">\n                    <span style=\"display:inline-block;padding:8px 12px;border-radius:999px;background:#ECFDF5;border:1px solid #BBF7D0;color:#166534;font-size:12px;font-weight:700;white-space:nowrap;\">\n                      ✓ Reviewed\n                    </span>\n                  </td>\n                </tr>\n              </table>\n\n              <div style=\"margin-top:14px;font-size:14px;color:#475569;line-height:1.6;\">\n                We’ve reviewed your invoice details:\n              </div>\n            </td>\n          </tr>\n\n          <!-- Details card -->\n          <tr>\n            <td style=\"padding:0 22px 18px 22px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;\">\n              <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#F8FAFC;border:1px solid #E6E8EF;border-radius:18px;overflow:hidden;\">\n                <tr>\n                  <td style=\"padding:18px;\">\n                    <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\">\n                      <tr>\n                        <!-- Vendor -->\n                        <td style=\"width:50%;padding:10px;border-radius:14px;\">\n                          <div style=\"font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;margin-bottom:6px;\">\n                            Vendor\n                          </div>\n                          <div style=\"font-size:16px;font-weight:750;color:#0F172A;\">\n                            {{ $('Analyze Invoice').item.json.output.company_name }}\n                          </div>\n                        </td>\n\n                        <!-- Date -->\n                        <td style=\"width:50%;padding:10px;border-radius:14px;\">\n                          <div style=\"font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;margin-bottom:6px;\">\n                            Date\n                          </div>\n                          <div style=\"font-size:16px;font-weight:750;color:#0F172A;\">\n                            {{ ($('Analyze Invoice').item.json.output.date || '').replace('T',' ') }}\n                          </div>\n                        </td>\n                      </tr>\n\n                      <tr>\n                        <!-- Total -->\n                        <td style=\"width:50%;padding:10px;border-radius:14px;\">\n                          <div style=\"font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;margin-bottom:6px;\">\n                            Total (incl. tax)\n                          </div>\n                          <div style=\"font-size:22px;font-weight:850;color:#0F172A;line-height:1.2;\">\n                            {{ $('Analyze Invoice').item.json.output.total_with_tax }}\n                            <span style=\"font-size:13px;font-weight:800;color:#475569;margin-left:6px;vertical-align:middle;\">\n                              {{ $('Analyze Invoice').item.json.output.currency }}\n                            </span>\n                          </div>\n                        </td>\n\n                        <!-- Status -->\n                        <td style=\"width:50%;padding:10px;border-radius:14px;\">\n                          <div style=\"font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;margin-bottom:6px;\">\n                            Status\n                          </div>\n                          <div style=\"display:inline-block;padding:10px 12px;border-radius:12px;background:#FFFFFF;border:1px solid #E6E8EF;\">\n                            <span style=\"display:inline-block;width:10px;height:10px;border-radius:999px;background:#16A34A;box-shadow:0 0 0 4px rgba(22,163,74,.14);vertical-align:middle;\"></span>\n                            <span style=\"font-size:14px;font-weight:800;color:#0F172A;margin-left:8px;vertical-align:middle;\">\n                              Reviewed\n                            </span>\n                          </div>\n                        </td>\n                      </tr>\n                    </table>\n\n                    <div style=\"margin-top:14px;font-size:13px;line-height:1.6;color:#475569;\">\n                      If anything looks off, reply to this message and we’ll fix it quickly.\n                    </div>\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n          <!-- Footer -->\n          <tr>\n            <td style=\"padding:0 22px 22px 22px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;\">\n              <table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\">\n                <tr>\n                  <td style=\"font-size:12px;color:#94A3B8;\">\n                    Processed on {{ ($('Analyze Invoice').item.json.output.date || '').replace('T',' ') }}\n                  </td>\n                  <td align=\"right\" style=\"font-size:12px;color:#94A3B8;\">\n                    Ref: INV\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n</div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "70d706f1-248c-4c21-8f1e-335bccdeed56",
+      "name": "Send a message",
+      "webhookId": "4d2bd3f3-0c4c-44d3-bbc0-07b6dd68a665",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sQICb9VXzbPqlkg5",
+          "name": "Gmail - Ed Hill"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        0
+      ],
+      "id": "575f19a8-1b4e-473f-8ac2-65bd0db81fe7",
+      "name": "New Invoice",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sQICb9VXzbPqlkg5",
+          "name": "Gmail - Ed Hill"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload Invoice": {
+      "main": [
+        [
+          {
+            "node": "Share file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file": {
+      "main": [
+        [
+          {
+            "node": "Analyze Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyze Invoice",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Analyze Invoice",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Invoice": {
+      "main": [
+        [
+          {
+            "node": "Add Invoice to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Invoice to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Invoice": {
+      "main": [
+        [
+          {
+            "node": "Upload Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2933bcd6-abf0-4efb-bdc8-9ff6117dd8e6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "WTPoSJnq7EUv9BZ1",
+  "tags": []
+}

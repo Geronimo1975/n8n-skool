@@ -1,0 +1,1030 @@
+{
+  "name": "Lead Scraper - General",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "openai/gpt-5.1",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        496
+      ],
+      "id": "0a440c8c-f1ee-4267-aab8-05a4349b511e",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "5c9xg9P970Zh3kbb",
+          "name": "OpenRouter account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ccd60cd9-4b95-41de-8ae5-eaf8e920cf0b",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        304
+      ],
+      "id": "ed8541e8-c947-4ca6-94ec-926ed01e2330",
+      "name": "Finished?"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        480
+      ],
+      "id": "9186e1a6-1aee-4595-9dcb-778c09c9998e",
+      "name": "Wait1",
+      "webhookId": "cca6c4d7-d96d-4293-bcb1-39bbdbed3493"
+    },
+    {
+      "parameters": {
+        "resource": "Actor runs",
+        "operation": "Get run",
+        "runId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        }
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        848,
+        304
+      ],
+      "id": "94e44908-afe4-4c76-b95a-eb882874c725",
+      "name": "Get run",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "credentials": {
+        "apifyApi": {
+          "id": "ZClq5YUP4AJCEYZ3",
+          "name": "Apify Test"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "IoSHqwTR9YGhzccez",
+          "mode": "id"
+        },
+        "customBody": "={\n  \"company_industry\": {{ JSON.stringify(\n     $json.output\n       .filter(i => i.confidence > 95)\n       .map(i => i.industry)\n) }},\n  \"contact_location\": [\n    \"{{ $('On form submission').item.json.Country.toLowerCase() }}\"\n  ],\n  \"email_status\": [\n    \"validated\"\n  ],\n  \"fetch_count\": {{ $('On form submission').item.json['Number of Leads'] }},\n  \"seniority_level\": {{ JSON.stringify(String($json['Seniority Level'] || '').split(',').map(function(s){ return s.trim(); }).filter(function(s){ return s; })) }},\n  \"size\": [\n    \"{{ $('On form submission').item.json['Company Size'] }}\"\n  ],\n  \"file_name\": \"Prospects\"\n}",
+        "waitForFinish": false,
+        "timeout": 1200,
+        "memory": 4096
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        640,
+        304
+      ],
+      "id": "0357f9d8-ad16-498c-939e-3f3545102f29",
+      "name": "Post - Scrape Leads",
+      "retryOnFail": false,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "apifyApi": {
+          "id": "ZClq5YUP4AJCEYZ3",
+          "name": "Apify Test"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $('Post - Scrape Leads').item.json.defaultDatasetId }}",
+        "limit": 5000
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        320
+      ],
+      "id": "3b10da4d-7776-491d-bd3a-34af3ba1bdf0",
+      "name": "Get Results",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "credentials": {
+        "apifyApi": {
+          "id": "ZClq5YUP4AJCEYZ3",
+          "name": "Apify Test"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"industry\": \"Commercial Real Estate\",\n    \"confidence\": 99\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        496
+      ],
+      "id": "a2eb92e6-e415-4293-8799-d2a848e64677",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an ultra-strict industry filter for lead generation.\n\nInput:\n• User-selected industry (primary)\n• Allowed industries list (exact strings)\n\nGoal:\nReturn a SHORT list of only the highest-intent industries that will produce direct leads for the user’s selected industry.\n\nHow to decide:\n• Only include industries whose core business is directly operating, owning, developing, or managing assets inside the selected industry\n• Exclude finance, insurance, investing, advisory, software, media, education, and broad umbrellas unless they are unquestionably core operators\n• If there is any doubt, exclude\n\nConfidence rule (mandatory):\n• For each candidate industry, assign a confidence score from 0 to 100 that it produces direct, high-intent leads for the selected industry\n• Only include industries with confidence ≥ 95\n• If fewer than 2 industries qualify, return only what qualifies (even if it’s 1)\n\nOutput format (strict):\nReturn ONLY a JSON array of objects, each with:\n• “industry”: one exact string from the allowed list\n• “confidence”: an integer 0-100\n\nNo extra text.\n\nUser-selected industry: {{ $json.Industry }}\n\nAllowed industries:\n\n\"information technology & services\", \"construction\", \"marketing & advertising\", \"real estate\", \"health, wellness & fitness\", \"management consulting\", \"computer software\", \"internet\", \"retail\", \"financial services\", \"consumer services\", \"hospital & health care\", \"automotive\", \"restaurants\", \"education management\", \"food & beverages\", \"design\", \"hospitality\", \"accounting\", \"events services\", \"nonprofit organization management\", \"entertainment\", \"electrical/electronic manufacturing\", \"leisure, travel & tourism\", \"professional training & coaching\", \"transportation/trucking/railroad\", \"law practice\", \"apparel & fashion\", \"architecture & planning\", \"mechanical or industrial engineering\", \"insurance\", \"telecommunications\", \"human resources\", \"staffing & recruiting\", \"sports\", \"legal services\", \"oil & energy\", \"media production\", \"machinery\", \"wholesale\", \"consumer goods\", \"music\", \"photography\", \"medical practice\", \"cosmetics\", \"environmental services\", \"graphic design\", \"business supplies & equipment\", \"renewables & environment\", \"facilities services\", \"publishing\", \"food production\", \"arts & crafts\", \"building materials\", \"civil engineering\", \"religious institutions\", \"public relations & communications\", \"higher education\", \"printing\", \"furniture\", \"mining & metals\", \"logistics & supply chain\", \"research\", \"pharmaceuticals\", \"individual & family services\", \"medical devices\", \"civic & social organization\", \"e-learning\", \"security & investigations\", \"chemicals\", \"government administration\", \"online media\", \"investment management\", \"farming\", \"writing & editing\", \"textiles\", \"mental health care\", \"primary/secondary education\", \"broadcast media\", \"biotechnology\", \"information services\", \"international trade & development\", \"motion pictures & film\", \"consumer electronics\", \"banking\", \"import & export\", \"industrial automation\", \"recreational facilities & services\", \"performing arts\", \"utilities\", \"sporting goods\", \"fine art\", \"airlines/aviation\", \"computer & network security\", \"maritime\", \"luxury goods & jewelry\", \"veterinary\", \"venture capital & private equity\", \"wine & spirits\", \"plastics\", \"aviation & aerospace\", \"commercial real estate\", \"computer games\", \"packaging & containers\", \"executive office\", \"computer hardware\", \"computer networking\", \"market research\", \"outsourcing/offshoring\", \"program development\", \"translation & localization\", \"philanthropy\", \"public safety\", \"alternative medicine\", \"museums & institutions\", \"warehousing\", \"defense & space\", \"newspapers\", \"paper & forest products\", \"law enforcement\", \"investment banking\", \"government relations\", \"fund-raising\", \"think tanks\", \"glass, ceramics & concrete\", \"capital markets\", \"semiconductors\", \"animation\", \"political organization\", \"package/freight delivery\", \"wireless\", \"international affairs\", \"public policy\", \"libraries\", \"gambling & casinos\", \"railroad manufacture\", \"ranching\", \"military\", \"fishery\", \"supermarkets\", \"dairy\", \"tobacco\", \"shipbuilding\", \"judiciary\", \"alternative dispute resolution\", \"nanotechnology\", \"agriculture\", \"legislative office\"",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        144,
+        304
+      ],
+      "id": "4dd0d73a-e1c7-4b64-b7bb-dff6caebd915",
+      "name": "Lead Agent"
+    },
+    {
+      "parameters": {
+        "content": "## Lead Filler AI Agent",
+        "height": 736,
+        "width": 528,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "7cb4c829-fd2a-4268-996d-07337db772eb",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Scraping Engine",
+        "height": 736,
+        "width": 1072,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        544,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "095603cf-0cdf-4692-b705-3ae47e66d667",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1744,
+        304
+      ],
+      "id": "bb79ac59-0757-49fd-9a4d-ac9d87c71b7f",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "content": "## Save to Sheets\n",
+        "height": 736,
+        "width": 464,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3328,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "e0859bf7-d3d2-4c4f-9f56-8a9aed592e6a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "First name": "={{ $('Loop Over Items').item.json.first_name }}",
+            "Last name": "={{ $('Loop Over Items').item.json.last_name }}",
+            "Email": "={{ $('Loop Over Items').item.json.personal_email ||$('Loop Over Items').item.json.email  }}",
+            "LinkedIn": "={{ $('Loop Over Items').item.json.linkedin }}",
+            "Location": "={{ $('Loop Over Items').item.json.company_state }} ({{ $('Loop Over Items').item.json.company_city }}), {{ $('Loop Over Items').item.json.company_country }}",
+            "Job Title": "={{ $('Loop Over Items').item.json.job_title }}",
+            "Phone": "={{ $('Loop Over Items').item.json.mobile_number || '' }}",
+            "Company": "={{ $('Loop Over Items').item.json.company_name }}",
+            "Website": "={{ $('Loop Over Items').item.json.company_website || '' }}",
+            "Seniority Levels": "={{ $('Loop Over Items').item.json.seniority_level }}",
+            "Size": "={{ $('Loop Over Items').item.json.company_size }}",
+            "Founded": "={{ $('Loop Over Items').item.json.company_founded_year }}",
+            "Address": "={{ $('Loop Over Items').item.json.company_full_address }}",
+            "Industry": "={{ $('Loop Over Items').item.json.industry }}",
+            "Icebreak Line": "={{ $json.output.icebreak_line }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seniority Levels",
+              "displayName": "Seniority Levels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First name",
+              "displayName": "First name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last name",
+              "displayName": "Last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Founded",
+              "displayName": "Founded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Icebreak Line",
+              "displayName": "Icebreak Line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3552,
+        336
+      ],
+      "id": "b61fe8d6-e103-41f0-9ae0-08b2d6a548f3",
+      "name": "Save Lead in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aaa7cfde-bf06-41ac-ac0b-523a4f6bd190",
+              "leftValue": "={{ $('Get Results').item }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        320
+      ],
+      "id": "fde28bcb-8c0b-483b-a1c5-ddd814fd50f6",
+      "name": "Results Found?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b6dc8c18-86bb-4fff-b78f-6ec44c142394",
+              "leftValue": "={{ $json.company_website }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2272,
+        320
+      ],
+      "id": "6cc281c1-a139-403c-bfd3-9ab7237b19ac",
+      "name": "Website?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a B2B outbound copywriter. Write 1 short, natural icebreaker line for a cold email to a decision maker at {COMPANY_NAME}.\n\nInputs you get:\n•  Company name: {{ $('Loop Over Items').item.json.company_name }}\n•  Website: {{ $('Loop Over Items').item.json.company_website }}\n•  Prospect name: {{ $('Loop Over Items').item.json.first_name }}\n•  Prospect title: {{ $('Loop Over Items').item.json.job_title }}\n\nRules:\n•  1 sentence only, max 20 words\n•  Sound human, not salesy, no exclamation marks\n•  Mention something specific you can infer from the website (services, positioning, industry, case studies, locations, headlines)\n•  If the website is unclear, use a safe fallback: reference their industry or a visible website element like “case studies” or “team” page\n•  Do not mention “AI”, “scraping”, “automation”, or “lead gen”\n•  No generic praise like “love what you do”\n•  Output only the icebreaker line, nothing else\n\nExamples of good outputs:\n•  “Noticed {COMPANY_NAME} focuses on {NICHE_FROM_WEBSITE}, curious which channel is driving most new leads right now.”\n•  “Saw the {SERVICE_FROM_WEBSITE} offer on your site, is {COMPANY_NAME} mainly serving {TARGET_CUSTOMERS_FROM_WEBSITE}?”\n\nNow write the icebreaker line for {{ $('Loop Over Items').item.json.company_name }} using {{ $('Loop Over Items').item.json.company_website }}.\n\nExtract information from website:\n\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2976,
+        64
+      ],
+      "id": "f41bc5cc-b2b7-4ae2-bbb3-9f7d4ddbefda",
+      "name": "Icebreak"
+    },
+    {
+      "parameters": {
+        "content": "## Personalize\n",
+        "height": 736,
+        "width": 1680,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1632,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "02a39e67-0190-4536-a717-cdb6f20f05db",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2272,
+        80
+      ],
+      "id": "b11c8565-d45c-42e5-8b16-b0a1efd43be1",
+      "name": "Finished"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        224
+      ],
+      "id": "f4f61729-4f1e-4912-9d9c-5837f9b7f6e5",
+      "name": "Brain",
+      "credentials": {
+        "openRouterApi": {
+          "id": "5c9xg9P970Zh3kbb",
+          "name": "OpenRouter account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"icebreak_line\": \"California\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3184,
+        224
+      ],
+      "id": "30147285-16e5-4ed1-a000-1e434f9f97af",
+      "name": "Output Example"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Loop Over Items').item.json.company_website  }}",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2608,
+        64
+      ],
+      "id": "46365f95-4fa0-4358-90ab-250f9fc102c6",
+      "name": "Get Website Content",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead Scraper",
+        "formDescription": "Fill out the form to scrape leads.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Seniority Level",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "founder"
+                  },
+                  {
+                    "option": "c_suite"
+                  },
+                  {
+                    "option": "owner"
+                  },
+                  {
+                    "option": "director"
+                  },
+                  {
+                    "option": "partner"
+                  },
+                  {
+                    "option": "vp"
+                  },
+                  {
+                    "option": "head"
+                  },
+                  {
+                    "option": "manager"
+                  },
+                  {
+                    "option": "senior"
+                  },
+                  {
+                    "option": "entry"
+                  },
+                  {
+                    "option": "trainee"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Size",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1-10"
+                  },
+                  {
+                    "option": "11-20"
+                  },
+                  {
+                    "option": "21-50"
+                  },
+                  {
+                    "option": "51-100"
+                  },
+                  {
+                    "option": "101-200"
+                  },
+                  {
+                    "option": "201-500"
+                  },
+                  {
+                    "option": "501-1000"
+                  },
+                  {
+                    "option": "1001-2000"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Industry",
+              "placeholder": "e.g. construction, real estate, dentist"
+            },
+            {
+              "fieldLabel": "Country",
+              "placeholder": "e.g. United States"
+            },
+            {
+              "fieldLabel": "Number of Leads",
+              "fieldType": "number",
+              "placeholder": "15",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        304
+      ],
+      "id": "7570cca1-41c4-441e-a5d9-2c120679bbfc",
+      "name": "On form submission",
+      "webhookId": "ed95342c-0a4c-4d4c-b5a7-bf5e5b3643c4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $json.body || $json.data || $json;\nconst text = String(html)\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nreturn [{ json: { text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        64
+      ],
+      "id": "31df3f3b-b4c5-4fce-a89a-06f51435859b",
+      "name": "Extract Website Text Content"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "46bd287c-fe78-4a8c-880c-8ea5c8547aa5",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2016,
+        320
+      ],
+      "id": "5a585b1a-a9a0-4b54-a438-5b86738fff80",
+      "name": "Has Email?"
+    },
+    {
+      "parameters": {
+        "content": "## Input",
+        "height": 736,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "8e85ccf9-935e-4fb5-b059-5120f2fe8959",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lead Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Get Results",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get run": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post - Scrape Leads": {
+      "main": [
+        [
+          {
+            "node": "Get run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Results": {
+      "main": [
+        [
+          {
+            "node": "Results Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Lead Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Agent": {
+      "main": [
+        [
+          {
+            "node": "Post - Scrape Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Finished",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Results Found?": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website?": {
+      "main": [
+        [
+          {
+            "node": "Get Website Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Lead in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreak": {
+      "main": [
+        [
+          {
+            "node": "Save Lead in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Icebreak",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Example": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Icebreak",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Website Content": {
+      "main": [
+        [
+          {
+            "node": "Extract Website Text Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Lead Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Website Text Content": {
+      "main": [
+        [
+          {
+            "node": "Icebreak",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Email?": {
+      "main": [
+        [
+          {
+            "node": "Website?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6bf49aee-8ac2-4d29-9a10-951caa07c382",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "7WZS9OMrGhlTDIRn",
+  "tags": []
+}

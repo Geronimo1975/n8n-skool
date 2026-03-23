@@ -1,0 +1,799 @@
+{
+  "name": "My workflow 15",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Long Form Video",
+        "formDescription": "YouTube Link of the longform video to make shorts",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "YouTube Link",
+              "placeholder": "https://www.youtube.com/watch?v=STUGmnM08dc",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How many shorts? (1 Short posted per Day)",
+              "fieldType": "number",
+              "placeholder": "3",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -180,
+        220
+      ],
+      "id": "4c2e4394-7e48-46a9-996d-ae1fffd0cb09",
+      "name": "On form submission",
+      "webhookId": "7b2e6ab7-162e-4c4b-855b-d7f46a940fd0"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.klap.app/v2/tasks/video-to-shorts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<KLAP_APP_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"source_video_url\": \"{{ $json['YouTube Link'] }}\",\n  \"language\": \"en\",\n  \"target_clip_count\": {{ $json['How many shorts? (1 Short posted per Day)'] }},\n  \"max_clip_count\": {{ $json['How many shorts? (1 Short posted per Day)'] }},\n  \"editing_options\": {\n    \"captions\": true,\n    \"reframe\": true,\n    \"emojis\": true,\n    \"remove_silences\": true,\n    \"intro_title\": false\n  },\n  \"min_duration\": 15,\n  \"max_duration\": 60,\n  \"target_duration\": 30\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        220
+      ],
+      "id": "ba74c9e0-6ffa-4a9c-925b-0be3b99b19de",
+      "name": "Analyze Video"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        360,
+        220
+      ],
+      "id": "b49e9b4f-9384-41d7-9de8-88182eb4d876",
+      "name": "Wait",
+      "webhookId": "5ad79275-e109-46d7-b988-7d7d084a12c7"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.klap.app/v2/tasks/{{ $('Analyze Video').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<KLAP_APP_API_KEY>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        220
+      ],
+      "id": "4e40b948-5274-4239-a890-a12cf236de60",
+      "name": "Check Status of Analyzing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a2fee23-d48c-4c77-b3d0-9a19d3b5721c",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        220
+      ],
+      "id": "cbf9fea4-53f9-4f2a-9153-8a800b209040",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.klap.app/v2/projects/{{ $('Check Status of Analyzing').item.json.output_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<KLAP_APP_API_KEY>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        500
+      ],
+      "id": "811ebc6b-27ed-41df-83d0-ea3cf0bb24f1",
+      "name": "Get Shorts"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.klap.app/v2/projects/{{ $('Check Status of Analyzing').item.json.output_id }}/{{ $json.id }}/exports",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<KLAP_APP_API_KEY>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        500
+      ],
+      "id": "e8dae509-230a-4a82-8973-dc66e58203f2",
+      "name": "Create High Resolution Shorts"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.klap.app/v2/projects/{{ $('Analyze Video').item.json.output_id }}/{{ $('Get Shorts').item.json.id }}/exports/{{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<KLAP_APP_API_KEY>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        500
+      ],
+      "id": "63010949-f464-43fe-af4a-dbd4f3165c3f",
+      "name": "Get Exported Short"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "368c2e52-d178-4c81-a9f6-d0819f49f847",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        620,
+        500
+      ],
+      "id": "08b526ce-04fe-499b-943b-97e01fbeb48f",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        340,
+        500
+      ],
+      "id": "fb89b4ad-0237-4d55-96c1-dae33748fead",
+      "name": "Wait1",
+      "webhookId": "c2aac4f4-a166-4c08-9342-e3530a53fab8"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1twqPgHZ7xTKEYvTO4vr3UObF0rWt1dbKR5PO4KvOkdY/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Shorts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1twqPgHZ7xTKEYvTO4vr3UObF0rWt1dbKR5PO4KvOkdY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $('Get Exported Short').item.json.finished_at }}",
+            "Name": "={{ $('Get Shorts').item.json.name }}",
+            "Viral Score": "={{ $('Get Shorts').item.json.virality_score }}",
+            "Viral Score Explaination": "={{ $('Get Shorts').item.json.virality_score_explanation }}",
+            "TikTok Caption": "={{ $('Get Shorts').item.json.publication_captions.tiktok }}",
+            "YouTube Caption": "={{ $('Get Shorts').item.json.publication_captions.youtube }}",
+            "Instagram Caption": "={{ $('Get Shorts').item.json.publication_captions.instagram }}",
+            "LinkedIn Caption": "={{ $('Get Shorts').item.json.publication_captions.linkedin }}",
+            "Transcript": "={{ $('Get Shorts').item.json.transcript_text }}",
+            "Video": "={{ $('Get Exported Short').item.json.src_url }}",
+            "TikTok Scheduled?": "true",
+            "YouTube Scheduled?": "true",
+            "Instagram Scheduled?": "true",
+            "LinkedIn Scheduled?": "false",
+            "Schedule Time": "={{ $json.scheduledTime }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Viral Score",
+              "displayName": "Viral Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Viral Score Explaination",
+              "displayName": "Viral Score Explaination",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Schedule Time",
+              "displayName": "Schedule Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok Scheduled?",
+              "displayName": "TikTok Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "YouTube Scheduled?",
+              "displayName": "YouTube Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Instagram Scheduled?",
+              "displayName": "Instagram Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Scheduled?",
+              "displayName": "LinkedIn Scheduled?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TikTok Caption",
+              "displayName": "TikTok Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube Caption",
+              "displayName": "YouTube Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Caption",
+              "displayName": "Instagram Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Caption",
+              "displayName": "LinkedIn Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Transcript",
+              "displayName": "Transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1080,
+        500
+      ],
+      "id": "35708391-74c4-433a-8cce-195a1d4f4194",
+      "name": "Save Shorts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Analyzing Video\n\n• Extract full transcript\n• Detect viral hooks, spikes, and surprises\n• Clip top-performing moments\n• AI Reframe: auto-adjusts aspect ratios, tracks faces and movement\n• Add punchy, dynamic captions",
+        "height": 420,
+        "width": 1000,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "21beb795-8d1e-493c-a8fc-61753c38646b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Export Video in High Resolution",
+        "height": 280,
+        "width": 1000
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        440
+      ],
+      "id": "6449f459-c678-4588-8cac-10c14865ec85",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Publishing\n",
+        "height": 720,
+        "width": 680,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        0
+      ],
+      "id": "bc80e888-ad77-4161-b5b2-61687e4db834",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<BLOTATO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"post\": {\n    \"accountId\": \"5604\",\n    \"content\": {\n      \"text\": \"{{ $('Save Shorts').item.json['TikTok Caption'] }}\",\n      \"mediaUrls\": [\n        \"{{ $json.url }}\"\n      ],\n      \"platform\": \"tiktok\"\n    },\n    \"target\": {\n      \"targetType\": \"tiktok\",\n      \"privacyLevel\": \"PUBLIC_TO_EVERYONE\",\n      \"disabledComments\": false,\n      \"disabledDuet\": false,\n      \"disabledStitch\": false,\n      \"isBrandedContent\": false,\n      \"isYourBrand\": true,\n      \"isAiGenerated\": false\n    }\n  },\n  \"scheduledTime\": \"{{ $('Compute Schedule').item.json.scheduledTime }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        500
+      ],
+      "id": "209f8352-4a2d-4315-8c0a-18876de8aaf4",
+      "name": "Schedule TikTok"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<BLOTATO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Get Exported Short').item.json.src_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        500
+      ],
+      "id": "03461aea-df80-4432-a695-8aef4409b6f0",
+      "name": "Upload Video to Blotato"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<BLOTATO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"post\": {\n    \"accountId\": \"4545\",\n    \"content\": {\n      \"text\": \"{{ $('Get Shorts').item.json.publication_captions.instagram }}\",\n      \"mediaUrls\": [\n        \"{{ $json.url }}\"\n      ],\n      \"platform\": \"instagram\"\n    },\n    \"target\": {\n      \"targetType\": \"instagram\",\n      \"mediaType\": \"reel\"\n    }\n  },\n  \"scheduledTime\": \"{{ $('Compute Schedule').item.json.scheduledTime }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        180
+      ],
+      "id": "71ec16c9-7bbc-41f8-8689-b141b1d9e21d",
+      "name": "Schedule Instagram"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://backend.blotato.com/v2/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "blotato-api-key",
+              "value": "<BLOTATO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"post\": {\n    \"accountId\": \"3399\",\n    \"content\": {\n      \"text\": \"{{ $node['Save Shorts'].json['YouTube Caption'].substring(0,99) }}\",\n      \"mediaUrls\": [\n        \"{{ $json.url }}\"\n      ],\n      \"platform\": \"youtube\"\n    },\n    \"target\": {\n      \"targetType\": \"youtube\",\n      \"title\": \"={{ $node['Save Shorts'].json['YouTube Caption'].substring(0,99) }}\",\n      \"privacyStatus\": \"public\",\n      \"shouldNotifySubscribers\": true,\n      \"isMadeForKids\": false\n    }\n  },\n  \"scheduledTime\": \"{{ $('Compute Schedule').item.json.scheduledTime }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1480,
+        340
+      ],
+      "id": "d1fef55e-4467-4cd8-b9ba-919689ec2626",
+      "name": "Schedule YouTube"
+    },
+    {
+      "parameters": {
+        "functionCode": "// get (or initialize) the persistent counter\nconst staticData = this.getWorkflowStaticData('global');\nif (!staticData.counter) {\n  staticData.counter = 0;\n}\n\n// map over all incoming items\nreturn items.map(item => {\n  // increment and wrap back to 1 after 4\n  staticData.counter += 1;\n  if (staticData.counter > 4) {\n    staticData.counter = 1;\n  }\n\n  const raw = item.json.finished_at;\n  const base = raw ? new Date(raw) : new Date();\n  if (isNaN(base.getTime())) {\n    throw new Error(`Invalid date \"${raw}\" on item`);\n  }\n\n  // add days based on the counter (1–4)\n  base.setDate(base.getDate() + staticData.counter);\n  return {\n    json: {\n      scheduledTime: base.toISOString(),\n      counter: staticData.counter\n    }\n  };\n});"
+      },
+      "name": "Compute Schedule",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        360
+      ],
+      "id": "0e7bfe94-8c60-45c8-9b54-14af13d8be86"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Analyze Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Video": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Check Status of Analyzing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status of Analyzing": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Shorts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Shorts": {
+      "main": [
+        [
+          {
+            "node": "Create High Resolution Shorts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create High Resolution Shorts": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Exported Short": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Exported Short",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Compute Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Shorts": {
+      "main": [
+        [
+          {
+            "node": "Upload Video to Blotato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video to Blotato": {
+      "main": [
+        [
+          {
+            "node": "Schedule TikTok",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Schedule Instagram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Schedule YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Schedule": {
+      "main": [
+        [
+          {
+            "node": "Save Shorts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "87a016d9-ed31-4714-b2fc-75235c93bac5",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "zbZAQWN26qzlcJ77",
+  "tags": []
+}

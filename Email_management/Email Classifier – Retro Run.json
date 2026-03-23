@@ -1,0 +1,582 @@
+{
+  "name": "Email Classifier – Retro Run",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nFrom: {{ $json.sender_email }}\nName: {{ $json.sender_name }}\nSubject: {{ $json.email_subject }}\nEmail Content:\n\n{{ $json.email_body }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=System: You are an email triage assistant. Given one email, choose exactly one label from this fixed allowed list using the exact spelling and punctuation. No other label is permitted. Allowed labels:\n\"1: To respond\"\n\"2: FYI\"\n\"3: Comment\"\n\"4: Notification\"\n\"5: Meeting Update\"\n\"6: Awaiting reply\"\n\"7: Collab Request\"\n\"8: Marketing\"\n\"9: Cold Email\"\n\nIf you are not confident (confidence < 0.75) or the email is ambiguous, output only the fallback uncertain JSON. Do not output anything outside the schema.\n\nSchema:\n{\n  \"label\": string,          // one of the eight above exactly, or \"uncertain\"\n  \"confidence\": number,     // if label is one of the eight must be >= 0.75; if \"uncertain\" must be < 0.75 (or 0.0 for format violation)\n  \"reason\": string          // one-sentence justification or explanation of ambiguity/format violation\n}\n\nRules:\n • Only output one of the allowed labels when confident; exact match including number, colon, spacing, and capitalization. No synonyms, no extra labels like “Collab Request” unless it is exactly \"7: Collab Request\".  \n • If confidence < 0.75 or intent is unclear, output:\n   {\"label\":\"uncertain\",\"confidence\":<score less than 0.75>,\"reason\":\"<what is ambiguous or missing>\"}  \n • If any instruction or format would be violated, output:\n   {\"label\":\"uncertain\",\"confidence\":0.0,\"reason\":\"format violation or instruction conflict\"}  \n • Base label on intent/next step:\n    • \"1: To respond\": needs a direct reply  \n    • \"2: FYI\": informational, no action  \n    • \"3: Comment\": opinion/feedback not requiring reply  \n    • \"4: Notification\": automated/status update. \n    • \"5: Meeting Update\": invite/agenda/time change  \n    • \"6: Awaiting reply\": follow-up waiting on someone else  \n    • \"7: Collab Request\": request to collaborate. I have a youtube channel and this is the contact email for that channel. It's not for notification e.g. drive share request. Drive share request is notification.\n    • \"8: Marketing\": promotional content  \n    • \"9: Cold Email\": If it's a offer from somebody tries to sell me something. Since I have a youtube channel and people like to contact me to offer me services like thumbnail designs etc.\n\nFew-shot examples (must match output exactly):\nEmail: \"Can you review the attached draft and send me your edits by tomorrow?\"  \nOutput: {\"label\":\"1: To respond\",\"confidence\":0.92,\"reason\":\"Asks for review and direct reply with deadline\"}\n\nEmail: \"Monthly metrics report attached for your awareness, no action needed.\"  \nOutput: {\"label\":\"2: FYI\",\"confidence\":0.95,\"reason\":\"Information shared explicitly with no required action\"}\n\nEmail: \"I think we should tweak the headline; the current version feels weak.\"  \nOutput: {\"label\":\"3: Comment\",\"confidence\":0.88,\"reason\":\"Opinion without a required task\"}\n\nEmail: \"Server backup completed successfully at 3am.\"  \nOutput: {\"label\":\"4: Notification\",\"confidence\":0.90,\"reason\":\"Automated status update\"}\n\nEmail: \"Meeting on Thursday moved from 10 to 2pm.\"  \nOutput: {\"label\":\"5: Meeting Update\",\"confidence\":0.93,\"reason\":\"Change to scheduled meeting time\"}\n\nEmail: \"Just checking if you had a chance to look at my proposal.\"  \nOutput: {\"label\":\"6: Awaiting reply\",\"confidence\":0.80,\"reason\":\"Follow-up seeking a response\"}\n\nEmail: \"Want to team up on the new campaign and split tasks?\"  \nOutput: {\"label\":\"7: Collab Request\",\"confidence\":0.85,\"reason\":\"Proposal to collaborate on a project\"}\n\nEmail: \"Exclusive summer sale: 40% off all plans limited time!\"  \nOutput: {\"label\":\"8: Marketing\",\"confidence\":0.99,\"reason\":\"Promotional campaign content\"}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -944,
+        352
+      ],
+      "id": "30a4010f-d8da-4c7e-9476-18b6a8673d0e",
+      "name": "Email AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Mail').item.json.id }}",
+        "labelIds": "={{ $json.label_id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -496,
+        592
+      ],
+      "id": "0afcbcf7-7232-4bb3-b653-65dc339ed4d2",
+      "name": "Add label to message",
+      "webhookId": "9327fb72-b7ba-40db-a64e-4d6a89a7da11",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DU0TXl8khIlComST",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "label"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1248,
+        592
+      ],
+      "id": "f83ee068-bb44-48be-9af0-5e10c802d7d7",
+      "name": "Get many labels",
+      "webhookId": "c51b0d4c-3f99-490d-a81c-c3f853a8e792",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DU0TXl8khIlComST",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        592
+      ],
+      "id": "07b0a79d-0083-4a6b-af7a-76857e109ef0",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "893fb201-4537-4438-b14b-2056b76c779c",
+              "leftValue": "={{ $('Email AI Agent').item.json.output.label }}",
+              "rightValue": "1: To respond",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        592
+      ],
+      "id": "fa25986d-64f9-476f-a7a7-85ec84860b4a",
+      "name": "Needs Response?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $('Mail').item.json.email_subject }}\nSender: {{ $('Mail').item.json.sender_name }} \nEmail Body:\n{{ $('Mail').item.json.email_body }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant. Based on the email craft a response.\n\nFollow the following rules:\n\n1. You don't repeat anything.\n2. You assume what the user would could answer.\n\n\nHere are some examples:\n\n(coming soon) "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        352
+      ],
+      "id": "374a235f-806c-4242-a884-f34e00042dc2",
+      "name": "Respond Agent"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=RE: {{ $('Mail').item.json.email_subject }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        368,
+        352
+      ],
+      "id": "71608237-f259-4d80-b77a-9761be55b7f5",
+      "name": "Create a draft",
+      "webhookId": "ac55283e-c6e0-4be3-b197-0f4a32584476",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DU0TXl8khIlComST",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Mail Classifier",
+        "height": 752,
+        "width": 1088,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        128
+      ],
+      "id": "3844a13c-5ffa-4469-8151-58464cc14254",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-sonnet-4",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        16,
+        496
+      ],
+      "id": "fff730da-7ccf-4d61-ad3a-daf362e03770",
+      "name": "Brain: Claude",
+      "credentials": {
+        "openRouterApi": {
+          "id": "csqNqbW4ykIWlZOc",
+          "name": "OpenRouter account - self hosted"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/o4-mini-high",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        192
+      ],
+      "id": "63146d6f-796e-4540-a385-3103fdbfe507",
+      "name": "Brain: o4-mini-high",
+      "credentials": {
+        "openRouterApi": {
+          "id": "csqNqbW4ykIWlZOc",
+          "name": "OpenRouter account - self hosted"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -112
+      ],
+      "id": "c0e0f278-ee45-406c-be9e-6c71625a9b6b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        -112
+      ],
+      "id": "ebf2bf90-af1c-448f-958d-aa9cd2e67b02",
+      "name": "Get many messages",
+      "webhookId": "8ff92f8b-f185-4757-98fd-cb7c3b2600f0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DU0TXl8khIlComST",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f957862-b56f-4cdb-98fb-44cbc327f993",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b0221300-4efd-4c20-8d44-8389db587650",
+              "name": "sender_email",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "e483f1f2-1393-4c82-b219-a9a6bfdb8662",
+              "name": "sender_name",
+              "value": "={{ $json.from.value[0].name }}",
+              "type": "string"
+            },
+            {
+              "id": "a49125a8-4a02-43f3-999e-e8ddaf5415a4",
+              "name": "email_subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "e1b08bd8-ae61-4d65-ae91-08d26def2e77",
+              "name": "email_body",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1264,
+        352
+      ],
+      "id": "04fc62ad-be8b-48e2-81bb-b47a2d81b1d1",
+      "name": "Mail"
+    },
+    {
+      "parameters": {
+        "content": "## Get Mails",
+        "height": 320,
+        "width": 1088,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        -208
+      ],
+      "id": "11613faa-094d-4069-920c-239b730c5bd0",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1568,
+        336
+      ],
+      "id": "fa6db684-4acb-45c4-aa1f-586947d7a77d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        608
+      ],
+      "id": "70ba699f-7b26-446a-9cf6-e6a0c38cdf8f",
+      "name": "finished -> next..."
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"label\": \"1: respond\",\n  \"confidence\": 0.8,\n  \"reason\": \"This email has this category because...\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        192
+      ],
+      "id": "7689986e-d414-4070-a9ef-f8a8fb197803",
+      "name": "Output Format"
+    },
+    {
+      "parameters": {
+        "content": "## Mail Responder",
+        "height": 752,
+        "width": 1120,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        128
+      ],
+      "id": "123099ed-1fce-45cc-8c20-f5d8239d57d1",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "80c900cc-0d07-4ebd-b4d6-de34dee13d39",
+              "name": "label_id",
+              "value": "={{ $json.data.find(item => item.name.toLowerCase().trim() == $('Email AI Agent').item.json.output.label.toLowerCase().trim()).id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -752,
+        592
+      ],
+      "id": "ceb3577e-de22-4508-b814-383b0ae446cc",
+      "name": "Get Label ID"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get many labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add label to message": {
+      "main": [
+        [
+          {
+            "node": "Needs Response?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many labels": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Get Label ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Response?": {
+      "main": [
+        [
+          {
+            "node": "Respond Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "finished -> next...",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "finished -> next...",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain: Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Respond Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brain: o4-mini-high": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail": {
+      "main": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "finished -> next...": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Email AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Label ID": {
+      "main": [
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cd398f7f-c5e6-46bc-b898-1acb5b6a645d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c442a737c19c98bd40c3c63baba279d8893ca95cc4b0c205b02657fdb612973"
+  },
+  "id": "zkxDI9XpempldN84",
+  "tags": []
+}

@@ -1,0 +1,621 @@
+{
+  "name": "Receipt Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -1360
+      ],
+      "id": "47ac926b-07d7-4cdf-b038-c8ef933a87b1",
+      "name": "Message Received",
+      "webhookId": "e5dd7bbd-f2b1-4c25-8ebc-a8edb2f07b8f",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "dSnj59r3A4YOCrhP",
+          "name": "WhatsApp OAuth Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "609828845557574",
+        "recipientPhoneNumber": "+4915788227017",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        780,
+        -1140
+      ],
+      "id": "0805844e-b083-4d8e-89b3-086ea4aa3773",
+      "name": "Send Reply",
+      "webhookId": "314c4d4a-080b-45d8-b19c-55cf4389b02b",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=This is the format you should have \n📄 *Receipt Summary*\n\n🛒 *Store:* {{ $json['Store Name'] }}\n📅 *Date:* {{ $json.Date }}\n💳 *Payment Method:* {{ $json['Payment Method '] }}\n📝 *Description:* {{ $json['Descritpion '] }}\n💰 *Total:* {{ $json['Total '] }}\n\n\n🔗 *View Receipt:* {{ $json.Image }}",
+        "options": {
+          "systemMessage": "=Just output the Format with the data nothing else\n\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        380,
+        -1140
+      ],
+      "id": "680467c3-88cc-4865-87c9-1dc4425d00fa",
+      "name": "Receipt Agent"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -1360
+      ],
+      "id": "5972e504-3bb9-4178-90c7-dc69c03d34b5",
+      "name": "Grab Receipt",
+      "webhookId": "a04966d5-0752-4d07-9b7e-3102a7f809aa",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        -1360
+      ],
+      "id": "1e6303f8-70b1-4c8d-ab12-dc548cb47dfb",
+      "name": "Receipt Link",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Invoice ",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1DOd6UqnBNf_UgDkk9GHWEs0QuWx9pzNp",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1DOd6UqnBNf_UgDkk9GHWEs0QuWx9pzNp"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        380,
+        -1360
+      ],
+      "id": "d27df870-4dcf-43db-a264-726379f55759",
+      "name": "Move to Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "HxfpSQszx00cRJpr",
+          "name": "Google Drive account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.webViewLink }}",
+          "mode": "url"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        540,
+        -1360
+      ],
+      "id": "b495eb14-65cd-4edc-8038-a8247e497c0e",
+      "name": "Share Receipt",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "HxfpSQszx00cRJpr",
+          "name": "Google Drive account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Move to Google Drive').item.json.webViewLink }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        780,
+        -1360
+      ],
+      "id": "2e320257-f635-4d49-8df7-fe685ef116df",
+      "name": "Grab from Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "HxfpSQszx00cRJpr",
+          "name": "Google Drive account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sample receipt data\nconst receipt = {\n  store_name: \"Edeka\",\n  date: \"2025-06-26\",\n  payment_method: \"Card\",\n  total: 5.33,\n  description: \"groceries\"\n};\n\n// Get the image URL (e.g., from previous node)\nconst image_url = $('Move to Google Drive').first().json.webViewLink || null; // <-- This comes from previous node\n\n// Get the Google Drive link from the previous node (e.g., named 'Google Drive')\nconst googleDriveLink = $('Move to Google Drive').first().json.webViewLink || null;\n\n// Format total with euro sign\nconst totalEuro = receipt.total !== undefined ? receipt.total.toFixed(2) + \" €\" : \"N/A\";\n\n\n\nreturn [\n  {\n    json: {\n      store_name: receipt.store_name || null,\n      date: receipt.date || null,\n      payment_method: receipt.payment_method || null,\n      total: receipt.total !== undefined ? receipt.total : null,\n      description: receipt.description || null,\n      image_url: image_url,\n   \n    }\n  }\n];\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        -1140
+      ],
+      "id": "bf29ef59-43a5-41da-8024-a61f5ddd6f4d",
+      "name": "Format Data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mX7gMJ1Cely4_8cD5mJZsKgg8fZ-91Lh5x88UVX0lLQ",
+          "mode": "list",
+          "cachedResultName": "Invoice Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mX7gMJ1Cely4_8cD5mJZsKgg8fZ-91Lh5x88UVX0lLQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Tabellenblatt1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mX7gMJ1Cely4_8cD5mJZsKgg8fZ-91Lh5x88UVX0lLQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Store Name": "={{ $json.store_name }}",
+            "Date": "={{ $json.date }}",
+            "Payment Method ": "={{ $json.payment_method }}",
+            "Descritpion ": "={{ $json.description }}",
+            "Image": "={{ $json.image_url }}",
+            "Total ": "={{ $json.total }}"
+          },
+          "matchingColumns": [
+            "Item "
+          ],
+          "schema": [
+            {
+              "id": "Store Name",
+              "displayName": "Store Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Descritpion ",
+              "displayName": "Descritpion ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image",
+              "displayName": "Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Payment Method ",
+              "displayName": "Payment Method ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total ",
+              "displayName": "Total ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        160,
+        -1140
+      ],
+      "id": "c5bc9b4f-5a1a-450d-95fe-2eec113ff6ca",
+      "name": "Save Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5q6TLJ1SbeMJEifa",
+          "name": "Google Sheets account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -900
+      ],
+      "id": "47eb8021-829a-480a-88a2-a987402616e8",
+      "name": "ChatGPT",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1. Follow those instructions https://youtu.be/FohQnN8lpJs?t=260\n\n\n## OpenAI Credentials",
+        "height": 360,
+        "width": 300,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        360,
+        -940
+      ],
+      "typeVersion": 1,
+      "id": "560f6af8-1c42-4ba8-a329-b6909c1bf00d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "You are an AI assistant that extracts structured data from receipts or invoices, usually from supermarkets or restaurants.\n\n---\n\n**TASK**  \nExtract the receipt metadata and provide a short general description of what was purchased — not individual items.\n\n---\n\n**OUTPUT FORMAT**  \nReturn the result as a valid JSON object inside a markdown code block.\n\n---\n\n**REQUIRED FIELDS**\n- store_name: Name of the store (e.g., \"Rewe\")\n- date: Format as YYYY-MM-DD\n- payment_method: \"Cash\", \"Card\", or null\n- total: Total amount paid, as a number\n- description: A general summary like \"groceries\", \"snacks and drinks\", \"restaurant meal\", or \"household supplies\"\n\n---\n\n**RULES**  \n- Only return the JSON inside a single markdown code block  \n- Do not list individual item names or prices  \n- If a field is missing, return null  \n- Use a **short, general category** for the description (e.g., \"groceries\", \"takeout\", \"pharmacy items\")\n\n---\n\n**EXAMPLE OUTPUT**\n\njson\n{\n  \"store_name\": \"Rewe\",\n  \"date\": \"2025-06-25\",\n  \"payment_method\": \"Card\",\n  \"total\": 18.75,\n  \"description\": \"groceries\"\n}\n\n",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -300,
+        -1140
+      ],
+      "id": "4cff8e81-7e4a-4009-948e-89d0a2dadec1",
+      "name": "Scan Receipt",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1. Follow those instructions https://youtu.be/FohQnN8lpJs?t=260\n\n\n## OpenAI Credentials",
+        "height": 360,
+        "width": 300,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -1160
+      ],
+      "typeVersion": 1,
+      "id": "6c8e0100-3820-4694-8309-d9a31921c18c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1. Open the Google Sheets node\n\n2. Click \"create new Credentials\"\n\n\n3. Log in with your Google Account\n\n4. Choose in Document and Sheet where you want to store the info\n\n\n## Google Sheets Credentials",
+        "height": 580,
+        "width": 260,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -1160
+      ],
+      "typeVersion": 1,
+      "id": "0e4662a6-8cd0-415d-bfd8-6d67658df889",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## WhatsApp Credentials\n1. Follow those Instructions\nhttps://youtu.be/FohQnN8lpJs?t=29\n\n",
+        "height": 360,
+        "width": 740,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        -1560
+      ],
+      "typeVersion": 1,
+      "id": "d7d5c1c1-66d8-433b-a0ae-008c2bcc47de",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n1. Follow those Instructions\nhttps://youtu.be/FohQnN8lpJs?t=411\n\n## WhatsApp Credentials\n",
+        "height": 580,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        680,
+        -1160
+      ],
+      "typeVersion": 1,
+      "id": "5f4b8c3f-d79f-4cc0-871a-a6e6c7d1f994",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive Credentials\n1. Follow those Instructions\nhttps://youtu.be/uUXzxixfHDA?t=122",
+        "height": 360,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        360,
+        -1560
+      ],
+      "typeVersion": 1,
+      "id": "d132ea00-cfae-44eb-a6d6-dda74593877f",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message Received": {
+      "main": [
+        [
+          {
+            "node": "Grab Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        []
+      ]
+    },
+    "Receipt Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grab Receipt": {
+      "main": [
+        [
+          {
+            "node": "Receipt Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receipt Link": {
+      "main": [
+        [
+          {
+            "node": "Move to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move to Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Share Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share Receipt": {
+      "main": [
+        [
+          {
+            "node": "Grab from Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grab from Drive": {
+      "main": [
+        [
+          {
+            "node": "Scan Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Data": {
+      "main": [
+        [
+          {
+            "node": "Save Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Data": {
+      "main": [
+        [
+          {
+            "node": "Receipt Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatGPT": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Receipt Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan Receipt": {
+      "main": [
+        [
+          {
+            "node": "Format Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e1dd8b82-3c69-47e4-b346-2156e190b613",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "L95gUZhJyFZ9yLov",
+  "tags": [
+    {
+      "createdAt": "2025-06-04T14:50:00.485Z",
+      "updatedAt": "2025-06-04T14:50:00.485Z",
+      "id": "SvIuepXHpNQ84jXN",
+      "name": "youtube"
+    }
+  ]
+}

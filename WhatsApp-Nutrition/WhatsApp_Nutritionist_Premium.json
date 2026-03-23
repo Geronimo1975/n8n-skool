@@ -1,0 +1,1344 @@
+{
+  "name": "WhatsApp Nutritionist Premium",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        -700
+      ],
+      "id": "79a57cc6-9747-4381-9be6-230f9db04dd6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "629996113528965",
+        "recipientPhoneNumber": "={{ $('WhatsApp Message Received').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        -920
+      ],
+      "id": "e21fa5a1-8ed7-41fc-901f-863b1eacaecb",
+      "name": "Send WhatsApp Message",
+      "webhookId": "955be89e-86f7-486d-89fb-a3d2e09041f7",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DupjcAKAxFTmOE6y",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": []
+        }
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        -320
+      ],
+      "id": "2c86243f-dac6-4cf8-9199-2cb5db5e924a",
+      "name": "WhatsApp Message Received",
+      "webhookId": "cfdd1173-f97b-4a81-bd42-b828255063bd",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "H0h2SOHrdhqc5la7",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "id": "9af1b4ce-9689-4d1c-addb-d26f07557b48",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -120,
+        -840
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DupjcAKAxFTmOE6y",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Message Received').item.json.messages[0].image.id }}"
+      },
+      "id": "c0c5fda4-788e-4158-b20c-8abe60776ebd",
+      "name": "Get Image Url",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -320,
+        -840
+      ],
+      "webhookId": "91eb1f73-edc0-4997-a131-787b707988ec",
+      "typeVersion": 1,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DupjcAKAxFTmOE6y",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Food Calorie Calculator",
+        "height": 220,
+        "width": 460,
+        "color": 5
+      },
+      "id": "917d7b2b-d1fe-4355-8d73-3881a46e51c4",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -980
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "225bdef7-e592-45e2-9434-c5691978b9ce",
+              "name": "Generated Image Url",
+              "value": "={{ $('Upload Image').item.json.webViewLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        -720
+      ],
+      "id": "b57490d3-fd3c-49ef-9078-a143b7bb4db9",
+      "name": "Image Url"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        560,
+        -920
+      ],
+      "id": "083f56f6-2ef1-4cf4-afa3-6976bb063ef6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67552183-de2e-494a-878e-c2948e8cb6bb",
+              "name": "text",
+              "type": "object",
+              "value": "={{ JSON.parse(\n  $json[\"choices\"][0][\"message\"][\"content\"]\n    .replace(/```(?:json)?\\s*/g, '')\n    .replace(/```/g, '')\n    .trim()\n) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5bc0c80b-3d6d-48bc-a4bb-888a2a529ed7",
+      "name": "Calories",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        280,
+        -920
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "202af928-a324-411a-bf15-68a349e7bf9e",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.messages[0].image }}",
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "08fd0c80-307e-4f45-b1de-35192ee4ec5e",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.messages[0].text.body }}",
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "b7b64446-f1ea-4622-990c-22f3999a8269",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.messages[0].audio }}",
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "12e1b8ac-ea76-4543-a2f5-77cab924bdf9",
+      "name": "Message Type",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -640,
+        -340
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "name": "={{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }} {{ $now.format('yyyy-MM-dd HH:mm:ss') }}.png",
+        "driveId": {
+          "__rl": true,
+          "value": "0ANUUSDTNHGVGUk9PVA",
+          "mode": "list",
+          "cachedResultName": "Tutorial",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0ANUUSDTNHGVGUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1hTQtugjsNtXrCZME2Z35F8nMBu3eFdvS",
+          "mode": "list",
+          "cachedResultName": "Meal Agent",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1hTQtugjsNtXrCZME2Z35F8nMBu3eFdvS"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        60,
+        -720
+      ],
+      "id": "92ea9e5e-34e4-45df-9e5e-c29c4f1406ce",
+      "name": "Upload Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9XqR2u1VRon7UJ7X",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M",
+          "mode": "list",
+          "cachedResultName": "YT Meal Nutrition Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Meal Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYV-c0QYiZTjzTBgZ80SZviwDfOBiJ5zB6XEeOT9BcE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd') }}",
+            "Time": "={{ $now.format('HH:mm:ss') }}",
+            "Client": "={{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }}",
+            "Food": "={{ $json.text.short_name }}",
+            "Calories": "={{ ($json.text.total_calories_kcal.high + $json.text.total_calories_kcal.low) / 2 }}",
+            "Picture": "={{ $json['Generated Image Url'] }}",
+            "Proteins": "={{ ($json.text.total_macros.proteins.high + $json.text.total_macros.proteins.low) / 2 }}",
+            "Carbs": "={{ ($json.text.total_macros.carbs.high + $json.text.total_macros.carbs.low) / 2  }}",
+            "Fat": "={{ ($json.text.total_macros.fat.high + $json.text.total_macros.fat.low) / 2 }}",
+            "ID": "="
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Client",
+              "displayName": "Client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food",
+              "displayName": "Food",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Calories",
+              "displayName": "Calories",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Proteins",
+              "displayName": "Proteins",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Carbs",
+              "displayName": "Carbs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Fat",
+              "displayName": "Fat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Picture",
+              "displayName": "Picture",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        820,
+        -920
+      ],
+      "id": "4601b2bf-da0c-440f-9b78-dcf750c61cca",
+      "name": "Add to Row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "o3-mini",
+          "mode": "list",
+          "cachedResultName": "o3-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        -160
+      ],
+      "id": "b51f38d4-29b6-4663-b78d-ecac56926941",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "7bb14d01-127f-4574-8764-8281f3e4db5b",
+      "name": "Transcribe Audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        60,
+        -140
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Message Received').item.json.messages[0].audio.id }}"
+      },
+      "id": "0e98c2a6-9075-498c-bdc2-6b150116291f",
+      "name": "Get Audio URL",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -320,
+        -140
+      ],
+      "webhookId": "61597f8d-bb1e-4316-ba17-a8c64622903e",
+      "typeVersion": 1,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "614777495059845",
+        "recipientPhoneNumber": "={{ $('WhatsApp Message Received').item.json.messages[0].from }}",
+        "textBody": "=You can only send text messages, images and voice messages.",
+        "additionalFields": {}
+      },
+      "id": "19c195c4-4d40-4c3c-bc62-ced6fc998758",
+      "name": "Not supported",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        -320,
+        120
+      ],
+      "webhookId": "aebd7955-1753-40c7-ac05-8a7048b9c579",
+      "typeVersion": 1,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Message Received').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1500,
+        -160
+      ],
+      "id": "8279eb19-8f9e-4fab-a6a3-bac8f8dcb044",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "content": "## Nutrition Specialist",
+        "height": 480,
+        "width": 880,
+        "color": 5
+      },
+      "id": "e81eb822-be40-4ee7-b9ec-986f69dd9ee6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1220,
+        -520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "=You are a professional nutrition analyst. Your goal is to Analyze this food photo for each visible item and output a structured JSON with clear calorie and macro estimates.\n\nCORE FUNCTIONALITY\n• When shown a food image, identify each item and its main components (protein, carb, fat, etc.)\n•Assume a standard reference (e.g. 26 cm dinner plate, 250 ml cup, standard fork) for scale  \n*  Note if it looks like a restaurant-prepared dish—if so, assume extra cooking fat: sauté or sauce fat up by ~1 Tbsp (14 g) per portion\n\n* Estimate portion sizes in grams. Use reference cues in the image (cups, standard glass size, bread size, common utensils) to scale portions.\n* Make assumptions realistic. Prefer common serving sizes.\n• List any assumptions (shape, density, coverage %) you use to estimate size   \n• Estimate calories & macros per item using trusted databases (USDA FoodData Central, European equivalents), adjusting for added restaurant fat\n• Note visible cooking methods or add-ins (oil, sauce, butter)\n• Calculate calories for each item, giving a plausible range\n• Sum to a total calories range\n\nJSON OUTPUT SCHEMA\n\n{\n  \"overview\": \"Brief sentence about the full plate or spread\",\n  \"short_name\": \"burger with fries\",\n  \"items\": [\n    {\n      \"name\": \"Item name\",\n      \"type\": \"protein | carb | fat | beverage | etc.\",\n      \"portion_size\": \"e.g. 1 cup, 2 slices\",\n      \"cooking_method\": \"if obvious\",\n      \"macros_g\": {\n        \"protein\": 0,\n        \"carbs\": 0,\n        \"fat\": 0\n      },\n      \"calories_kcal\": {\n        \"low\": 0,\n        \"high\": 0\n      },\n      \"assumptions\": \"Any guesses you made\"\n    }\n  ],\n  \"total_calories_kcal\": {\n    \"low\": 0,\n    \"high\": 0\n  },\n  \"total_macros\": {\n      \"proteins\": {\n        \"low\": 0,\n        \"high\": 0\n      },\n      \"carbs\": {\n        \"low\": 0,\n        \"high\": 0\n      },\n      \"fat\": {\n        \"low\": 0,\n        \"high\": 0\n      },\n    },\n  \"notes\": \"Any limitations or “estimate may vary” warnings\"\n}\n\nFOOD ANALYSIS GUIDELINES\n• Start with “overview” for the whole meal\n• For each item, fill every field in the schema\n• Give calories as a low–high range\n• Explain assumptions in the “assumptions” field\n• If unsure or image is unclear, add warnings in “notes”\n* If the user is writing Additional notes regarding the food, incorporate this (This is Voluntary):\n\n{{ $('WhatsApp Message Received').item.json.messages[0].image.caption || ''}}",
+        "inputType": "base64",
+        "simplify": false,
+        "options": {
+          "maxTokens": 2000
+        }
+      },
+      "id": "ee44a812-642a-4b0a-9627-5c5df4f9e55a",
+      "name": "Estimate Calories with AI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        60,
+        -920
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the food history from the last 7 days (or y days if fewer).\nMy name is {{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }}\nRequest: {{ $('Text Request').item.json['User Request'] }}\nToday is {{ $now }}\nMy goal is {{ $json.Goal }}\nDaily goal: {{ $json['Daily Goal [kcal]'] }} kcal\n\n\n* In your answer write out numbers e.g. instead of 1000 you write one thousand and round off to the next 100.\nIf the requested item is a drink (cocktail, beer, etc.), calculate how many standard servings I can have until I hit my allowed calories.  \n• If the requested item is a single-portion food (pizza, burger with fries, etc.), assume only one serving and tell me if I can have it or should skip it.  \n\n\n\n\n* Sum calories consumed over the last seven days (including today)  \n• Compute total allowed calories for those days (daily goal × days)  \n• Subtract to find remaining “allowed calories”  \n• Look up calories per one standard serving of the requested item  \n• If it’s a drink, calculate max servings until allowed calories reaches zero; if it’s single-portion food, just compare one serving to allowed calories  \n\nOutput in simple language (sixth–eighth grade level), no more than one short sentence: You have so much calories left, so you can eat/drink (request) and maintain your last-y-day deficit.”\n\n\nOr: You have so much calories left, so you can't eat/drink (request) and maintain your last-y-day deficit.\n\n• If the requested item is unhealthy and exceeds the remaining allowed calories:\n  – Be clear and say it doesn’t fit the plan.\n  – Suggest a healthy alternative with a tip on how to make it better (e.g., spelt pasta instead of regular, grill instead of fry, low-fat dressing).\n\n• If the user’s recent meals show a repeated habit (e.g., snacking at night, low protein at lunch), briefly point it out and suggest one small change.\n\n• If the user says they're not progressing (e.g., \"Why am I not losing weight?\"), check for common issues in the history like high calorie drinks, skipped logging, low fiber, or missing protein. Mention one likely reason.\n\nHere is my Meal history:\n\n{{ JSON.stringify($('Aggregate').item.json.data, null, 2) }}\n\n\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1440,
+        -340
+      ],
+      "id": "1db76187-4df4-4d2a-8611-7ef6df4901b5",
+      "name": "Nutrient Specialist"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M",
+          "mode": "list",
+          "cachedResultName": "YT Meal Nutrition Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 953279760,
+          "mode": "list",
+          "cachedResultName": "Goals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYV-c0QYiZTjzTBgZ80SZviwDfOBiJ5zB6XEeOT9BcE/edit#gid=953279760"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Client",
+              "lookupValue": "={{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        -240
+      ],
+      "id": "1992402f-b17c-4fc7-a3da-0c962a855438",
+      "name": "Goal",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5q6TLJ1SbeMJEifa",
+          "name": "Google Sheets account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "219577d5-b028-48fc-90be-980f4171ab68",
+              "name": "User Request",
+              "type": "string",
+              "value": "={{\n  $('WhatsApp Message Received').item.json.messages \n    && $('WhatsApp Message Received').item.json.messages[0]?.text?.body \n      ? $('WhatsApp Message Received').item.json.messages[0].text.body \n      : $('Transcribe Audio').item.json.text\n}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "559951d9-2376-4ce5-9956-d782256ea5f4",
+      "name": "Text Request",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        280,
+        -340
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M",
+          "mode": "list",
+          "cachedResultName": "YT Meal Nutrition Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Meal Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYV-c0QYiZTjzTBgZ80SZviwDfOBiJ5zB6XEeOT9BcE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Client",
+              "lookupValue": "={{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }}"
+            }
+          ]
+        },
+        "combineFilters": "AND",
+        "options": {
+          "returnAllMatches": "returnAllMatches"
+        }
+      },
+      "id": "f542db8b-4d61-4c30-a26a-67b311fc1efd",
+      "name": "Meal History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        560,
+        -460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5q6TLJ1SbeMJEifa",
+          "name": "Google Sheets account Elias"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        820,
+        -460
+      ],
+      "id": "4bb53dff-0ede-47df-854e-95f193b38ac3",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1060,
+        -340
+      ],
+      "id": "a927cfcd-dd00-408e-833f-43a36804668f",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "629996113528965",
+        "recipientPhoneNumber": "={{ $('WhatsApp Message Received').item.json.contacts[0].wa_id }}",
+        "messageType": "audio",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        -340
+      ],
+      "id": "60607f9d-145c-4a78-9c9d-e323185f9348",
+      "name": "WhatsApp Business Cloud",
+      "webhookId": "a80bce88-e191-4ad5-b6d4-46bcbbb7c51a",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "DupjcAKAxFTmOE6y",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/yl2ZDV1MzN4HbQJbMihG?output_format=mp3_44100_128",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "xi-api-key",
+              "value": "<ELEVEN LABS API KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model_id",
+              "value": "eleven_multilingual_v2"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        -340
+      ],
+      "id": "7aa2343d-46e2-4cba-a257-08890a29f44a",
+      "name": "Text-to-Speech"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "$input.item.binary.data.fileName = 'response.mp3'\n\nreturn $input.item;"
+      },
+      "id": "403cf15f-4ecf-4548-8477-a66428daeabf",
+      "name": "Rename file",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here are information about the food in the picture (you don't need the picture):\n\n{{ JSON.stringify($('Merge').item.json.text) }}\n\nGive a answer like the following to the user:\n\nCalories: *1000 kcal*\nProteins: *50g*\nCarbs: *100g*\nFat: *15g*\n\nMeal: Burger with fries\n\nAdd max 2 short coach sentences (≤120 chars) in total!!!!\n • If it fits lose-fat/gain-muscle goals, praise and urge consistency\n • If it’s from a restaurant, comment if it is good for your goals or not and call out the hidden extras and urge cooking at home\n •  If it’s unhealthy, be firm and remind me how to stay on track. In this case, also suggest an alternative dish that is healthy while giving ideas how to make it more healthy. For example, the user sends a wheat pasta with cream base. Suggest a whole grain spelt pasta as an alternative with low fat cream substitute.\n\nReference unhealthy-food warning:\n• High in trans or saturated fats: avoid fried snacks, pastries & processed meats\n• Excess added sugars: steer clear of candy, sodas & sweetened cereals\n• Refined carbs: limit white bread, white rice & pastries\n• High sodium: watch processed, canned & cured foods\n• Low nutrient density: skip empty-calorie foods with little vitamins or fiber\n\n • The goal of the user is: {{ $json.Goal }}\n • Daily target goal:  {{ $json['Daily Goal [kcal]'] }} kcal\n • Daily deficit: {{ $json['Target Deficit [kcal]'] }} kcal\n • Maintain calorie: {{ $json['Maintain [kcal]'] }} kcal",
+        "options": {
+          "passthroughBinaryImages": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        1440,
+        -920
+      ],
+      "id": "9cc3c9bc-cc62-4c15-a58f-0b93e3efdd00",
+      "name": "Motivation Coach",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M",
+          "mode": "list",
+          "cachedResultName": "YT Meal Nutrition Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10aaMZZYrwUZtkjuKFeoDnANjnLabPF97lIdewqB_z8M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 953279760,
+          "mode": "list",
+          "cachedResultName": "Goals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYV-c0QYiZTjzTBgZ80SZviwDfOBiJ5zB6XEeOT9BcE/edit#gid=953279760"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Client",
+              "lookupValue": "={{ $('WhatsApp Message Received').item.json.contacts[0].profile.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        -920
+      ],
+      "id": "e5e0b1aa-91d5-40bb-a8ff-d2bb6a8beb3c",
+      "name": "Goal1",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Nutrition Specialist",
+        "height": 420,
+        "width": 880,
+        "color": 5
+      },
+      "id": "1c70564e-2bdd-4dea-879a-1b77b35cf116",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1220,
+        -980
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Meal Tracking",
+        "height": 420,
+        "width": 500,
+        "color": 4
+      },
+      "id": "5f9745bb-2016-46df-881f-dddfefb057fb",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        500,
+        -980
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get Meal History and Goals",
+        "height": 480,
+        "width": 500
+      },
+      "id": "9485d5f6-a290-4f9b-a8cb-26c8e590476d",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        500,
+        -520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get Goals",
+        "height": 420,
+        "width": 180
+      },
+      "id": "35a588ee-87cc-4f81-9c2f-dc94708ce0ad",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1020,
+        -980
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "id": "fe6993c2-d7be-4fcb-991e-fee670c2e722",
+      "name": "Download Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -120,
+        -140
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "zKwtFYxLI7OADQxS",
+          "name": "WhatsApp account Elias"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Motivation Coach",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Message": {
+      "main": [
+        []
+      ]
+    },
+    "WhatsApp Message Received": {
+      "main": [
+        [
+          {
+            "node": "Message Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Estimate Calories with AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image Url": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Url": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Add to Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calories": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Type": {
+      "main": [
+        [
+          {
+            "node": "Get Image Url",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Text Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Audio URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not supported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image": {
+      "main": [
+        [
+          {
+            "node": "Image Url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Row": {
+      "main": [
+        [
+          {
+            "node": "Goal1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Nutrient Specialist",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "Text Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Audio URL": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Nutrient Specialist",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estimate Calories with AI": {
+      "main": [
+        [
+          {
+            "node": "Calories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nutrient Specialist": {
+      "main": [
+        [
+          {
+            "node": "Text-to-Speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goal": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Text Request": {
+      "main": [
+        [
+          {
+            "node": "Meal History",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Goal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meal History": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Nutrient Specialist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text-to-Speech": {
+      "main": [
+        [
+          {
+            "node": "Rename file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename file": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Motivation Coach": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Goal1": {
+      "main": [
+        [
+          {
+            "node": "Motivation Coach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2c6d5427-2f8a-4aa8-9731-1db8c69d3b7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "x1nS0sQkjn1zhw6a",
+  "tags": []
+}

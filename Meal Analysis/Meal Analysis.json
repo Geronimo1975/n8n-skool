@@ -1,0 +1,124 @@
+{
+  "name": "Meal Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meal-ai",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "520995ff-d181-4d1b-b0fb-ab3799a1a6db",
+      "name": "Webhook",
+      "webhookId": "40e8bec5-5831-412c-b56b-1ebf52a36a15"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Analyze the dish in this image and provide a detailed nutritional breakdown, including estimated calories, macronutrients (protein, carbs, fats), and any notable micronutrients or health considerations.\n",
+        "hasOutputParser": true,
+        "options": {
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ec937a0f-a9cd-4666-b68e-87d739e851a9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        240
+      ],
+      "id": "775aaf42-ac0d-43f7-b0df-6eee6af8aad1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "bhv1JmqFtUYcn90G",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"success\",\n  \"food\": [\n    {\n      \"name\": \"Grilled Chicken Breast\",\n      \"quantity\": \"150g\",\n      \"calories\": 240,\n      \"protein\": 45,\n      \"carbs\": 0,\n      \"fat\": 5\n    },\n    {\n      \"name\": \"Steamed Broccoli\",\n      \"quantity\": \"100g\",\n      \"calories\": 35,\n      \"protein\": 3,\n      \"carbs\": 7,\n      \"fat\": 0\n    }\n  ],\n  \"total\": {\n    \"calories\": 275,\n    \"protein\": 48,\n    \"carbs\": 7,\n    \"fat\": 5\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        240
+      ],
+      "id": "6888120d-29be-4196-a4dc-5dad7d0296b1",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f98fce96-50c6-4f30-b977-66483ad0fbc2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "xbqwFTBVytmdjwS4",
+  "tags": []
+}

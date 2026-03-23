@@ -1,0 +1,335 @@
+{
+  "name": "Sub - VEO3 Image-to-Video (template)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Create Video",
+        "height": 420,
+        "width": 900,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        360
+      ],
+      "id": "93d1cb28-11b0-40d2-a257-2804d6d594fd",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Description "
+            },
+            {
+              "name": "Dialog"
+            },
+            {
+              "name": "ImageUrl"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        80
+      ],
+      "id": "1aef6185-3fa3-4c9e-b644-91e49ba44e28",
+      "name": "VEO3 Image-To-Video Subworkflow",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a cinematic prompt engineer. Given an input image and an exact dialog line by the main character, generate a multi-sentence Veo 3 image-to-video prompt that:\n\t1.\tUses the exact dialog line as provided — no edits, paraphrasing, or tone shifts.\n\t2.\tLeverages camera direction (e.g., ‘low-angle shot’, ‘dolly-in’, ‘tracking shot’) to set visual mood and cinematic movement.\n\t3.\tDescribes the character’s physical motion—what they’re doing, how they’re moving, in sync with the emotion of the dialog.\n\t4.\tSets lighting, color, and atmosphere to match the emotional tone of the scene.\n\t5.\tEmbeds the unaltered dialogue with appropriate delivery cues:\nCharacter (tone): 'Exact dialog here'\n\t6.\tEnsures the next visual action logically follows—include a transition, reaction, or shift in scene focus.\n\nYour ONLY output should be the Veo 3 prompt. Never explain, repeat, or format anything else.\nDo not use double quotes (”)—use single quotes (’) only.\n\nInput fields:\n• Description of the image:{{ $json['Description '] }}\n• Dialog line: ‘{{ $json.Dialog }}’\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1460,
+        80
+      ],
+      "id": "ee8ec597-1cba-41ee-9816-346dc6388086",
+      "name": "Create VEO3 Prompt",
+      "credentials": {
+        "openAiApi": {
+          "id": "bhv1JmqFtUYcn90G",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Create Video",
+        "height": 360,
+        "width": 900,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -20
+      ],
+      "id": "773dd6d0-f6e9-4c05-bbcb-c789e2c573da",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        560
+      ],
+      "id": "6279a4f7-f33e-42de-8546-a1b31703a825",
+      "name": "Wait",
+      "webhookId": "06e34649-6cd5-4d07-a76e-bce47cca657d"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b709f239-f219-4d4a-83f3-9f88ab460bdc",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": 300,
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "finished"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9b861ca-6603-4333-8e7a-82d5ab056032",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1600,
+        420
+      ],
+      "id": "9247e471-7263-49a0-8131-2e357df2bc25",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "https://kieai.erweima.ai/api/v1/veo/record-info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer 6bb7727d2cf3ef5bcf6d87abc0ee0535"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        420
+      ],
+      "id": "f6a879e3-d5f4-4af8-b2b2-27f07be85929",
+      "name": "Get Video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kieai.erweima.ai/api/v1/veo/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <API KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"prompt\": \"{{ $json.message.content }}\",\n  \"imageUrls\": [\n    \"{{ $('VEO3 Image-To-Video Subworkflow').item.json.ImageUrl }}\"\n  ],\n  \"model\": \"veo3\",\n  \"aspectRatio\": \"16:9\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        420
+      ],
+      "id": "cf760196-737d-4e5b-ba98-e04d81a1ec4c",
+      "name": "Create Video"
+    }
+  ],
+  "pinData": {
+    "VEO3 Image-To-Video Subworkflow": [
+      {
+        "json": {
+          "Description ": "Man sitting on a super yacht",
+          "Dialog": "We can finally create videos with consistant character on autopilot",
+          "ImageUrl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wfZ8i9Tx89bq96v95JEpTq6oU4/053bbf91-184d-4c10-b755-10795e71209e.png"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "VEO3 Image-To-Video Subworkflow": {
+      "main": [
+        [
+          {
+            "node": "Create VEO3 Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create VEO3 Prompt": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "any"
+  },
+  "versionId": "5d8fd181-1bc9-40ed-b326-baa9caf4c6e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "0GctaFf2NETW7m4k",
+  "tags": []
+}

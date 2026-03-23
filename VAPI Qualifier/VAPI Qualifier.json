@@ -1,0 +1,138 @@
+{
+  "name": "VAPI Qualifier",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Secure Home",
+        "formDescription": "Fill out the form and a specialist will reach out fast to help reduce risk and increase peace of mind.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your Name",
+              "placeholder": "John Doe",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "placeholder": "+49152111222",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "742008b5-696f-414c-8fed-f8d521926fe4",
+      "name": "On form submission",
+      "webhookId": "9937fb21-4641-40c2-835e-78be7396a1c0"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"assistantId\": \"3e8cf2ac-790c-4667-a686-15a9db599ba4\",\n    \"assistantOverrides\": {\n        \"variableValues\": {\n          \"name\": \"{{ $json['Your Name'] }}\"\n        }\n      },\n    \"phoneNumberId\": \"0d9cfbd4-1e89-405f-92bb-e044f80cf4ac\",\n    \"customer\": {\n        \"number\": \"{{ $json['Phone Number'] }}\"\n    }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d10aee73-2f22-496a-a443-9390acc628ca",
+      "name": "Make Call",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "RgN3DKsMMce2KjvC",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "call",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        224
+      ],
+      "id": "1ce644c7-87c6-49c3-a038-91153fe30a1c",
+      "name": "Webhook",
+      "webhookId": "f0574357-6e90-424b-91fb-998a00deed85"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"assistantId\": \"3e8cf2ac-790c-4667-a686-15a9db599ba4\",\n    \"assistantOverrides\": {\n        \"variableValues\": {\n          \"name\": \"{{ $json.body.name }}\"\n        }\n      },\n    \"phoneNumberId\": \"0d9cfbd4-1e89-405f-92bb-e044f80cf4ac\",\n    \"customer\": {\n        \"number\": \"{{ $json.body.phoneNumber }}\"\n    }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        224
+      ],
+      "id": "c1cb344e-f20c-48c1-bd27-7461b0ec98bc",
+      "name": "Make Call1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "RgN3DKsMMce2KjvC",
+          "name": "Vapi Auth"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Make Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Make Call1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ab12c5bb-c195-4890-8c91-3d6be0240028",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "MqNOhtPmDMg54Dcn",
+  "tags": []
+}

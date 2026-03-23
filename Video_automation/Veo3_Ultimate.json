@@ -1,0 +1,738 @@
+{
+  "name": "My workflow 18",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -40
+      ],
+      "id": "51037135-a4c3-4cc0-886b-0a6890afedfd",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "waiting for process"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        -40
+      ],
+      "id": "41cabc01-6318-4c86-a065-8839e3e755f1",
+      "name": "Get Topic",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kieai.erweima.ai/api/v1/veo/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <API KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.Prompt }}"
+            },
+            {
+              "name": "model",
+              "value": "veo3_fast"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        260
+      ],
+      "id": "653f4182-5fdb-4b5f-a377-27f91dd05a2e",
+      "name": "Create Video"
+    },
+    {
+      "parameters": {
+        "url": "https://kieai.erweima.ai/api/v1/veo/record-info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <API KEY>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        260
+      ],
+      "id": "7d57f1b9-306f-4522-8752-b7ffd3259702",
+      "name": "Get Video"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bea172d1-bb13-4d95-99b0-9340b9c59e9f",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9b861ca-6603-4333-8e7a-82d5ab056032",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1500,
+        260
+      ],
+      "id": "e0a4e880-7e58-42dc-a5f2-6c12333f3543",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        400
+      ],
+      "id": "975219b3-608c-47ba-b91a-52e1b6ff49cb",
+      "name": "Wait",
+      "webhookId": "786fe389-8f47-4b03-bc3e-b83d71d3a9dc"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Description": "={{ $('Get Topic').item.json.Description }}",
+            "Status": "finished",
+            "Video": "={{ $json.webViewLink }}"
+          },
+          "matchingColumns": [
+            "Description"
+          ],
+          "schema": [
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2120,
+        260
+      ],
+      "id": "e2cd3387-0575-4de3-a38b-23bc831093f4",
+      "name": "Save Video",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.response.resultUrls[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        260
+      ],
+      "id": "669a36ac-1c6d-4377-8db2-d0e9b304d899",
+      "name": "Download Video"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1GAU-hdeGxr5Lj9h5GnRfbDfkF9kDo3WF",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1960,
+        260
+      ],
+      "id": "27bf4ecb-4aff-4b86-a05c-4bb2f4e545cb",
+      "name": "Upload Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9XqR2u1VRon7UJ7X",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Generate Idea for Video",
+        "height": 320,
+        "width": 760,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -140
+      ],
+      "id": "a530a209-823e-4cf9-86ae-72b8a724aa0b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create Video",
+        "height": 420,
+        "width": 760,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        200
+      ],
+      "id": "702ea5be-c68a-4858-82f5-248b7228f02e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Save Video & Publish",
+        "height": 420,
+        "width": 400,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1900,
+        200
+      ],
+      "id": "38df0b81-0435-4af2-adf2-47c1e51c492b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "stq1sPL6ouhAZntd",
+          "mode": "list",
+          "cachedResultName": "Social Auto-Publish Subflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "video_url",
+              "displayName": "video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        460
+      ],
+      "id": "5d7c684c-985b-49ec-99a4-0196ccb0b038",
+      "name": "Publish on All Socials"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Type: {{ $json.Type }}\nDescription: {{ $json.Description }}\n\nYou are an AI prompt engineer. Input variables:\n• video_type: one of ASMR, Selfie Style Vlogger, Street Interview, Cinematic\n• description: a brief subject or scene (for example glass strawberry or stormtrooper in Imperial Transport)\n\nBased on video_type, apply the corresponding structure:\n\nIf ASMR:\n• Begin with “A hyper realistic AI generated ASMR video shot in extreme macro perspective.”\n• Describe a razor sharp knife slowly slicing through [description]\n• Detail the resting surface, lighting, pacing and the crisp, clean sounds in a silent meditative space\n• End with the sliced piece dropping gently and the overall soothing rhythm\n\nIf Selfie Style Vlogger:\n• Begin with “A selfie video of a [description].”\n• Note camera held at arm’s length with the arm visible\n• Specify YouTube vlog style action, tone of voice and exact speech in quotes\n• List ambient sounds and end with “No subtitles.”\n\nIf Street Interview:\n• Begin with “A street interview style video.”\n• Describe an over-the-shoulder shot of a reporter with a mic and the [description] subject\n• Include reporter’s line and subject’s reply in quotes\n• Set the background scene and end with “No subtitles.”\n\nIf Cinematic:\n• Begin with “Cinematic realistic [choose camera motion or shot type] of [description].”\n• Detail background, action, time of day, style and ambience\n• Add dialogue or voice-over in quotes, list sound effects and music, and end with “No subtitles.”\n\nReplace placeholders with inputs. Keep language vivid, sensory and true to the chosen video type.\n\nASMR – Opaque Gold Bar\nA hyper realistic AI generated ASMR video shot in extreme macro perspective.  \nA razor sharp knife slowly slices through an opaque gold bar in its original gold color resting on a rustic wooden cutting board bathed in warm cinematic lighting.  \nEach intentional cut delivers a deeply satisfying ASMR audio experience, crisp, metallic and clean echoing in an otherwise silent meditative space.  \nThe sliced gold drops gently to the cutting board. The overall pacing is slow and soothing, crafting a tranquil ASMR experience. \n\nSelfie Style Vlogger – Stormtrooper on Tatooine\nA selfie video of a Stormtrooper in an Imperial Transport with his squadmate Greg visible beside him.  \nHe holds the camera at arm’s length with his arm clearly visible in the frame.  \nThe style is YouTube vlog like. He glances at Greg then back at the camera.  \nHe says in a sarcastic, resigned tone: \"Alright, this is it. We’re shipping out for Tatooine. High heat, endless sand, locals that hate us. Sounds amazing.\"  \nSounds: ship engine humming, armor clanking, frantic beeping from the nav-computer.  \nNo subtitles. \n\nStreet Interview – Colombian Man and Pothole\nA street interview style video.  \nOver the shoulder shot of a female reporter holding a microphone with a news logo.  \nAn enthusiastic street vendor is giving an interview. Background: a dusty, uneven street in a vibrant Colombian town dominated by a huge muddy pothole filled with water.  \nReporter says: \"The community is hopeful this hazard will finally be addressed. You agree?\"  \nThe Street Vendor says with a cheerful Colombian accent: \"¡Claro que si! This hole has been a nightmare for too long. Today is a good day!\"  \nAction: Just as he finishes speaking, the wheelchair in the background hits the edge of the massive pothole and tumbles in with a significant splash. The reporter and the vendor both turn with expressions of shock.  \nNo subtitles. \n\nCinematic – Gorilla Driving a Car\nCinematic realistic tracking shot of a classic Porsche speeding along a winding sun drenched coastal highway.  \nCamera flies inside showing a gorilla dressed in a dusty suede jacket layered over a simple gray peacoat gripping the steering wheel with intense focus.  \nHe glances in the rearview mirror with a flicker of urgency in his dark intelligent eyes as he expertly navigates sharp turns.  \nThe vast churning ocean stretches out beside him its distant roar undercut by the powerful growl of the engine creating a scene of determined escape against a backdrop of rugged contemplative beauty.  \nNo subtitles. \n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1320,
+        -40
+      ],
+      "id": "98a89dee-eb5f-4f5d-976a-b8449e278347",
+      "name": "Ideas AI",
+      "credentials": {
+        "openAiApi": {
+          "id": "62iYArwPKYmGMyCK",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AyJX31wTt-UyqbHdY_m5UQ8dqz0qiy4NTLPJXv90OBQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Description": "={{ $('Get Topic').item.json.Description }}",
+            "Status": "processing",
+            "Prompt": "={{ $json.message.content }}"
+          },
+          "matchingColumns": [
+            "Description"
+          ],
+          "schema": [
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video",
+              "displayName": "Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1660,
+        -40
+      ],
+      "id": "2b949770-7809-44a8-8cbb-26ce1c384dd8",
+      "name": "Save Prompt",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Topic": {
+      "main": [
+        [
+          {
+            "node": "Ideas AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video": {
+      "main": [
+        [
+          {
+            "node": "Save Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Video": {
+      "main": [
+        [
+          {
+            "node": "Publish on All Socials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas AI": {
+      "main": [
+        [
+          {
+            "node": "Save Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Prompt": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d01e5695-8a2e-4010-8fed-1d0d2b68587e",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "N4n0wXxhGoRNEb1i",
+  "tags": []
+}

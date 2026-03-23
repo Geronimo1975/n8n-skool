@@ -1,0 +1,1989 @@
+{
+  "name": "Lead | Qualifying + Enrichment (Sub-Workflow) Template",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        528
+      ],
+      "id": "cfbd4984-bfa3-45f5-baa8-2d1863dcb347",
+      "name": "Qualify + Enrich Lead"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.neverbounce.com/v4/single/check?key={{ NEVERBOUND API KEY}}&email={{ $json.Email }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        48,
+        528
+      ],
+      "id": "ec8de6cb-332b-416c-9fbc-550f7e8a6c5f",
+      "name": "Verify Email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "572a70bf-ae83-4107-906a-24d2d2971c44",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        528
+      ],
+      "id": "fda424d6-00d1-42f9-aeb7-970128f123c9",
+      "name": "Email Valid?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Qualify + Enrich Lead').item.json.Email }}",
+            "Email Valid?": "false"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seniority Levels",
+              "displayName": "Seniority Levels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First name",
+              "displayName": "First name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last name",
+              "displayName": "Last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Email?",
+              "displayName": "Has Email?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded",
+              "displayName": "Founded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Icebreak Line",
+              "displayName": "Icebreak Line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Valid?",
+              "displayName": "Email Valid?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualified?",
+              "displayName": "Qualified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        656
+      ],
+      "id": "fe72c2fe-e735-4d23-983a-056f661589f7",
+      "name": "Invalid Email",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "db3b866e-21e9-4967-b292-d05b10898804",
+              "leftValue": "={{ $('Qualify + Enrich Lead').item.json.Location.toLowerCase() }}",
+              "rightValue": "united states",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        512
+      ],
+      "id": "546dd5c6-5ba2-4ee3-8a38-c747d2ba0685",
+      "name": "US Customer?"
+    },
+    {
+      "parameters": {
+        "content": "## Verify Email",
+        "height": 880,
+        "width": 592,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "7c6bc81f-5ad2-4522-b0b9-f227308ac14f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Verify Region",
+        "height": 880,
+        "width": 512,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "2c56e269-29d0-47b1-ade3-fa9fb4540f67",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "563JCPLOqM1kMmbbP",
+          "mode": "id"
+        },
+        "customBody": "={\n  \"country\": \"US\",\n  \"include_merged\": false,\n  \"keyword\": \"site:linkedin.com {{ $('Qualify + Enrich Lead').item.json.Company }}\",\n  \"limit\": \"10\",\n  \"proxy_location\": \"us\"\n}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        496
+      ],
+      "id": "90c65103-f4ef-4f0a-8460-3897f390d9fd",
+      "name": "Get Company LinkedIn Url",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "uR3ANlL0UTMfJe9G",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.results[0].url }}",
+        "options": {}
+      },
+      "id": "19c81c98-5e2e-45d5-b7b8-50ab679daf3d",
+      "name": "Get LinkedIn Company Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1472,
+        496
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const html = $input.item.json[\"data\"] || $input.item.json[\"html\"] || \"\";\n\n// smarter extraction for visible text\nfunction extractLinkedInText(html) {\n  if (!html) return \"\";\n\n  // remove script & style\n  html = html.replace(/<script[\\s\\S]*?<\\/script>/gi, \"\");\n  html = html.replace(/<style[\\s\\S]*?<\\/style>/gi, \"\");\n\n  // remove nav, footer, header by common class/id patterns (improves LinkedIn extraction)\n  html = html.replace(\n    /<(nav|footer|header)[^>]*>[\\s\\S]*?<\\/\\1>/gi,\n    \" \"\n  );\n\n  // remove remaining tags\n  html = html.replace(/<[^>]+>/g, \" \");\n\n  // decode a few entities\n  html = html.replace(/&nbsp;/gi, \" \");\n  html = html.replace(/&amp;/gi, \"&\");\n  html = html.replace(/&lt;/gi, \"<\");\n  html = html.replace(/&gt;/gi, \">\");\n\n  // collapse whitespace\n  return html.replace(/\\s+/g, \" \").trim();\n}\n\nreturn {\n  json: {\n    text: extractLinkedInText(html)\n  }\n};"
+      },
+      "id": "1136321c-b279-4a38-be15-9e57bf144de8",
+      "name": "Get Text Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        496
+      ],
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        672
+      ],
+      "id": "6afbe187-4add-4652-9b77-cc2daa6e57ee",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Extract LinkedIn Company Information\n\n**Fields extracted**\n• Business model (B2B or B2C)  \n• Exact number of employees  \n• Company overview (name, about text, industry)  \n• Company details (size range, associated members, founding year, specializations, locations)  \n• Funding information (latest round, date, status)  \n\n**Workflow steps**\n1. Find LinkedIn company profile URL by company website  \n2. Scrape LinkedIn company profile page  \n3. Extract verified company data and return structured JSON  ",
+        "height": 880,
+        "width": 1120,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1136,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "db2a5d41-7f1c-4afc-903c-a547cd620896",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7540d0aa-8723-4dd0-9c11-f9ad60a4fa38",
+              "leftValue": "={{ $json.output.business_model_type }}",
+              "rightValue": "B2B",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "d50d8b40-32f9-4e26-987d-8793498a5592",
+      "name": "Is it B2B?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2320,
+        496
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Qualify + Enrich Lead').item.json.Email }}",
+            "Qualified?": "Unqualified - B2C"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seniority Levels",
+              "displayName": "Seniority Levels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First name",
+              "displayName": "First name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last name",
+              "displayName": "Last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Email?",
+              "displayName": "Has Email?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded",
+              "displayName": "Founded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Icebreak Line",
+              "displayName": "Icebreak Line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Valid?",
+              "displayName": "Email Valid?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Qualified?",
+              "displayName": "Qualified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2528,
+        688
+      ],
+      "id": "56ab06c9-6448-4089-a119-102e7600760b",
+      "name": "Unqualified - B2C",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Qualify + Enrich Lead').item.json.Email }}",
+            "Qualified?": "Not US"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seniority Levels",
+              "displayName": "Seniority Levels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First name",
+              "displayName": "First name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last name",
+              "displayName": "Last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Email?",
+              "displayName": "Has Email?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded",
+              "displayName": "Founded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Icebreak Line",
+              "displayName": "Icebreak Line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Valid?",
+              "displayName": "Email Valid?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Qualified?",
+              "displayName": "Qualified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        928,
+        656
+      ],
+      "id": "4c099fa7-a819-4789-96f5-35bdcd082a9f",
+      "name": "Unqualified - Not US",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Verify Company Type & Size",
+        "height": 880,
+        "width": 704,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2272,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "ae313b8f-d0ef-45a7-867a-84c74dd19457",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Lead to Qualify and Enrich",
+        "height": 880,
+        "width": 352,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "3f178fa7-7e54-4861-b508-761c260a0a78",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1w3CEolwBhgjFwgnHx7NLdmn2MuHech-ONWBiS3ewq3g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Qualify + Enrich Lead').item.json.Email }}",
+            "Qualified?": "Unqualified - Company Size"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seniority Levels",
+              "displayName": "Seniority Levels",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First name",
+              "displayName": "First name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last name",
+              "displayName": "Last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Email?",
+              "displayName": "Has Email?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded",
+              "displayName": "Founded",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Icebreak Line",
+              "displayName": "Icebreak Line",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Valid?",
+              "displayName": "Email Valid?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Qualified?",
+              "displayName": "Qualified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2832,
+        688
+      ],
+      "id": "05fb862f-c98d-40a8-9eb2-57a1f09336b7",
+      "name": "Unqualified - Company Size",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CmkNlxEDVL6W8cD2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Qualification",
+        "height": 80,
+        "width": 2976,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "a22e4945-080e-44d1-8c85-3197966b331f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## Personalization Scraping",
+        "height": 80,
+        "width": 3104,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2992,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "2c253b0c-d3c5-4352-ac1c-81ffca219a33",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "VhxlqQXRwhW8H5hNV",
+          "mode": "id"
+        },
+        "customBody": "={\n    \"includeEmail\": false,\n    \"username\": \"{{ $('Qualify + Enrich Lead').item.json.LinkedIn }}\"\n}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        480
+      ],
+      "id": "44ab6315-871a-48af-9a8c-102aac49e0ca",
+      "name": "Get Personal LinkedIn Profile",
+      "credentials": {
+        "apifyOAuth2Api": {
+          "id": "uR3ANlL0UTMfJe9G",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Extract Personal LinkedIn Profile\n\n* Profile Header\n* Experience Section\n* Education Section",
+        "height": 880,
+        "width": 640,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2992,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "98e23e65-e21b-4f76-9c43-cf707478ea14",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=From the LinkedIn company profile text below, extract ONLY verifiable information.\n\nReturn a SINGLE JSON object with the following fields:\n\n1) business_model_type  \n• Output ONLY \"B2B\", \"B2C\", or \"Not specified\"\n• Figure it out based on what they offer if not specified directly.\n• If still not possible to determine choose \"Not specified\"\n\n2) number_of_employees  \n• Extract the number from the phrase \"Follow View all X employees\"\n• Output as a number\n• If missing, use \"Not specified\"\n\n3) company_overview  \n• official_company_name: exact name as stated\n• about_description: exact text from the About section\n• industry: as explicitly stated\n• If missing, use \"Not mentioned in the text\"\n\n4) company_details  \n• company_size_range: e.g. \"51–200 employees\"\n• associated_members: exact number if stated\n• founded_year: year only\n• specializations: exact text from Specialties\n• office_locations: as listed\n• If any field is missing, use \"Not mentioned in the text\"\n\n5) funding_information  \n• latest_funding_round: e.g. Series A\n• funding_date: if stated\n• funding_status: e.g. bootstrapped, venture-backed, acquired\n• If no funding info exists, set all fields to \"Not mentioned in the text\"\n\nSTRICT RULES:\n• No assumptions\n• No rewriting or paraphrasing extracted text\n• No extra commentary\n• Output ONLY valid JSON\n\nLinkedIn text:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "SYSTEM:\nExtract specific fields from scraped LinkedIn company profile text. Return ONLY valid JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1872,
+        496
+      ],
+      "id": "d7b0ed37-4871-4553-90e5-cbcb2620d1a3",
+      "name": "Company Profile Extractor"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"business_model_type\": \"B2B\",\n  \"number_of_employees\": 42,\n  \"company_overview\": {\n    \"official_company_name\": \"Example Company Inc.\",\n    \"about_description\": \"Exact About section text here.\",\n    \"industry\": \"Software Development\"\n  },\n  \"company_details\": {\n    \"company_size_range\": \"11–50 employees\",\n    \"associated_members\": 42,\n    \"founded_year\": \"2019\",\n    \"specializations\": \"AI, Automation, SaaS\",\n    \"office_locations\": \"Berlin, Germany\"\n  },\n  \"funding_information\": {\n    \"latest_funding_round\": \"Not mentioned in the text\",\n    \"funding_date\": \"Not mentioned in the text\",\n    \"funding_status\": \"Not mentioned in the text\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2048,
+        672
+      ],
+      "id": "8f2a2c7b-e70c-4f17-9e55-f30e2e14fc6b",
+      "name": "company details"
+    },
+    {
+      "parameters": {
+        "content": "## Website Information\n\n* Company Mission\n* What they sell\n* How it works\n* Reviews and ratings",
+        "height": 880,
+        "width": 1552,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3648,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "3c2f4f6e-96cb-4329-8460-8723d2b316f4",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Qualify + Enrich Lead').item.json.Website }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        3712,
+        480
+      ],
+      "id": "009b0f01-eb72-4da7-acf1-bdc58972b661",
+      "name": "Get Website Homepage"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        4064,
+        672
+      ],
+      "id": "b1a4e912-c620-4cc3-9f19-5ce5d94190e0",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"selected_urls\": {\n    \"company_mission\": \"<relevant URL>\",\n    \"offerings_positioning\": \"<relevant URL>\",\n    \"process_differentiation\": \"<relevant URL>\",\n    \"proof_of_success\": \"<relevant URL>\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4272,
+        672
+      ],
+      "id": "9b7d6372-ad2f-439d-915e-5b56c7441c61",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.selected_urls",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        4448,
+        480
+      ],
+      "id": "8a9c350c-a3cb-4f92-a551-32080fd56550",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['output.selected_urls'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4656,
+        480
+      ],
+      "id": "b199bc9d-8f90-4212-90b7-05c503ed962f",
+      "name": "Get Selected Web Pages"
+    },
+    {
+      "parameters": {
+        "jsCode": "function decodeEntities(s = \"\") {\n  return String(s)\n    .replace(/&nbsp;/gi, \" \")\n    .replace(/&amp;/gi, \"&\")\n    .replace(/&lt;/gi, \"<\")\n    .replace(/&gt;/gi, \">\")\n    .replace(/&quot;/gi, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))\n    .replace(/&#(\\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)));\n}\n\nfunction stripHtml(html = \"\") {\n  return decodeEntities(String(html))\n    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, \" \")\n    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, \" \")\n    .replace(/<noscript\\b[\\s\\S]*?<\\/noscript>/gi, \" \")\n    .replace(/<!--[\\s\\S]*?-->/g, \" \")\n    .replace(/<[^>]+>/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction looksLikeHtml(s) {\n  if (typeof s !== \"string\") return false;\n  const t = s.trim();\n  return t.length > 80 && /<[^>]+>/.test(t) && (/<html|<body|<!doctype/i.test(t) || /<\\/p>|<\\/div>|<\\/h\\d>/i.test(t));\n}\n\nfunction findHtmlDeep(obj) {\n  const seen = new Set();\n  const stack = [obj];\n\n  while (stack.length) {\n    const v = stack.pop();\n    if (!v || typeof v !== \"object\") continue;\n    if (seen.has(v)) continue;\n    seen.add(v);\n\n    for (const val of Object.values(v)) {\n      if (typeof val === \"string\" && looksLikeHtml(val)) return val;\n      if (val && typeof val === \"object\") stack.push(val);\n    }\n  }\n  return \"\";\n}\n\nconst normUrl = (u) => String(u || \"\").trim().replace(/\\/+$/, \"\");\n\nconst splitAll = $(\"Split Out\").all();\nconst navMap = $(\"Navigation URL Agent\").first().json?.output?.selected_urls || {};\n\nreturn $input.all().map((item, i) => {\n  const splitJson = splitAll[i]?.json || {};\n\n  const urlRaw =\n    item.json?.[\"output.selected_urls\"] ??\n    splitJson?.[\"output.selected_urls\"] ??\n    item.json?.url ??\n    \"\";\n\n  const url = normUrl(urlRaw);\n\n  let type = item.json?.type ?? \"\";\n  if (!type && navMap && typeof navMap === \"object\") {\n    type = Object.keys(navMap).find((k) => normUrl(navMap[k]) === url) || \"\";\n  }\n\n  let html =\n    (typeof item.json?.html === \"string\" && item.json.html) ||\n    (typeof item.json?.body === \"string\" && item.json.body) ||\n    (typeof item.json?.response?.body === \"string\" && item.json.response.body) ||\n    \"\";\n\n  if (!html) html = findHtmlDeep(item.json);\n\n  return {\n    json: {\n      type: type || \"unknown\",\n      url,\n      text: html ? stripHtml(html) : \"\",\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4864,
+        480
+      ],
+      "id": "930db662-5e3e-488a-9f86-2f88082e0ba7",
+      "name": "Extract Text"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        5056,
+        480
+      ],
+      "id": "604c9532-a928-417a-8a6c-d4df45fcdcb3",
+      "name": "Company Website Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $node[\"Get Website Homepage\"].json.data || \"\";\n\nconst guessBaseUrl = (html) => {\n  return (\n    $node[\"Get Website Homepage\"].json.url ||\n    $node[\"Get Website Homepage\"].json.finalUrl ||\n    $node[\"Get Website Homepage\"].json.requestUrl ||\n    (html.match(/<base[^>]*href\\s*=\\s*[\"']?([^\"'\\s>]+)[\"']?/i)?.[1] ?? \"\") ||\n    (html.match(/<link[^>]*rel\\s*=\\s*[\"']canonical[\"'][^>]*href\\s*=\\s*[\"']?([^\"'\\s>]+)[\"']?/i)?.[1] ?? \"\") ||\n    (html.match(/<meta[^>]*(?:property|name)\\s*=\\s*[\"']og:url[\"'][^>]*content\\s*=\\s*[\"']?([^\"'\\s>]+)[\"']?/i)?.[1] ?? \"\")\n  );\n};\n\nconst baseUrlRaw = guessBaseUrl(html);\nlet baseUrlObj = null;\ntry { baseUrlObj = baseUrlRaw ? new URL(baseUrlRaw) : null; } catch {}\n\nconst extractPlainText = (html) => {\n  if (!html) return \"\";\n  const withoutScriptsAndStyles = html\n    .replace(/<script[\\s\\S]*?>[\\s\\S]*?<\\/script>/gi, \"\")\n    .replace(/<style[\\s\\S]*?>[\\s\\S]*?<\\/style>/gi, \"\");\n  const strippedText = withoutScriptsAndStyles.replace(/<\\/?[^>]+(>|$)/g, \"\");\n  const decodedText = strippedText\n    .replace(/&nbsp;/gi, \" \")\n    .replace(/&amp;/gi, \"&\")\n    .replace(/&lt;/gi, \"<\")\n    .replace(/&gt;/gi, \">\")\n    .replace(/&quot;/gi, '\"')\n    .replace(/&#39;/gi, \"'\");\n  return decodedText.replace(/\\s+/g, \" \").trim();\n};\n\nconst extractNavigationUrls = (html, baseUrlObj) => {\n  if (!html) return [];\n\n  const candidates = [];\n\n  const pushAttr = (regex, groupIndex) => {\n    let m;\n    while ((m = regex.exec(html)) !== null) {\n      const v = (m[groupIndex] || \"\").trim();\n      if (v) candidates.push(v);\n    }\n  };\n\n  // Only things that typically OPEN PAGES\n  // <a href=\"...\">\n  pushAttr(/<a\\b[^>]*\\bhref\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 1);\n  pushAttr(/<a\\b[^>]*\\bhref\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 2);\n  pushAttr(/<a\\b[^>]*\\bhref\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 3);\n\n  // <form action=\"...\"> and <button formaction=\"...\">\n  pushAttr(/<form\\b[^>]*\\baction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 1);\n  pushAttr(/<form\\b[^>]*\\baction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 2);\n  pushAttr(/<form\\b[^>]*\\baction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 3);\n\n  pushAttr(/<button\\b[^>]*\\bformaction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 1);\n  pushAttr(/<button\\b[^>]*\\bformaction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 2);\n  pushAttr(/<button\\b[^>]*\\bformaction\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)'|([^\\s>]+))/gi, 3);\n\n  // Meta refresh navigation\n  let mm;\n  const metaRe = /<meta\\b[^>]*http-equiv\\s*=\\s*[\"']refresh[\"'][^>]*>/gi;\n  while ((mm = metaRe.exec(html)) !== null) {\n    const tag = mm[0];\n    const content = tag.match(/\\bcontent\\s*=\\s*[\"']([^\"']+)[\"']/i)?.[1] || \"\";\n    const url = content.match(/url\\s*=\\s*([^;]+)/i)?.[1]?.trim() || \"\";\n    if (url) candidates.push(url);\n  }\n\n  const isJunk = (u) => {\n    const s = u.toLowerCase();\n    return (\n      !u ||\n      u.startsWith(\"#\") ||\n      s.startsWith(\"javascript:\") ||\n      s.startsWith(\"mailto:\") ||\n      s.startsWith(\"tel:\")\n    );\n  };\n\n  const normalize = (u) => {\n    try {\n      if (baseUrlObj) {\n        const x = new URL(u, baseUrlObj);\n        x.hash = \"\";\n        return x.toString();\n      }\n      if (/^https?:\\/\\//i.test(u)) return u.split(\"#\")[0];\n      if (u.startsWith(\"/\") || u.startsWith(\"./\") || u.startsWith(\"../\")) return u.split(\"#\")[0];\n      return \"\";\n    } catch {\n      return \"\";\n    }\n  };\n\n  const out = new Set();\n  for (const raw of candidates) {\n    if (isJunk(raw)) continue;\n    const norm = normalize(raw);\n    if (norm) out.add(norm);\n  }\n\n  return Array.from(out);\n};\n\nconst navigationUrls = extractNavigationUrls(html, baseUrlObj);\n\nreturn {\n  plainText: extractPlainText(html),\n  navigationUrls,\n  navigationUrlCount: navigationUrls.length,\n  baseUrl: baseUrlRaw || null,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3920,
+        480
+      ],
+      "id": "aaeb8ab6-e930-43d8-97d7-555910435e67",
+      "name": "Extract Navigation URLs"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=INPUT: {{ $json.navigationUrls }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a URL classifier. You will be given a list of URLs from ONE company website. Your job is to pick the single best FULL URL for each category below, or \"no relevant URL\" if none match. Be strict. Do not guess.\n\nTASK:\nSelect exactly ONE best FULL URL for each category:\n1) company_mission\n2) offerings_positioning\n3) process_differentiation\n4) proof_of_success\n\nGENERAL RULES:\n- Output ONLY valid JSON. No extra text.\n- Return the FULL URL exactly as it appears in the input list (keep https/http, subdomain, trailing slash if present).\n- Do not invent URLs. Only choose from the provided list.\n- Deduplicate: if the same URL appears multiple times, treat it as one.\n- Exclude irrelevant pages: home, contact, support/help center, login/signup, checkout/pricing-only checkout pages, careers/jobs, blog/news/articles, events/webinars, press/media, legal (privacy/terms), cookie pages, FAQs/docs, status pages.\n- If a URL is clearly a blog post/article (often contains dates like /2024/ or long post-like slugs), exclude it.\n\nCATEGORY DEFINITIONS + POSITIVE SIGNALS:\n\nA) company_mission (who they are)\nPick the best page explaining the company identity, mission, story, leadership, or team.\nGood signals: /about, /company, /who-we-are, /our-story, /mission, /vision, /leadership, /team, /values, /overview\n\nB) offerings_positioning (what they sell + where they fit)\nPick the best page describing products/services/solutions, industries served, use cases, or positioning/differentiators.\nGood signals: /products, /services, /solutions, /what-we-do, /industries, /use-cases, /capabilities, /platform\n\nC) process_differentiation (how they deliver value)\nPick the best page explaining process, methodology, approach, framework, implementation, onboarding, or “why us” with concrete delivery details.\nGood signals: /how-it-works, /our-process, /process, /methodology, /approach, /why-us, /why-choose-us, /implementation\n\nD) proof_of_success (evidence it works)\nPick the best page showing measurable outcomes, case studies, testimonials, portfolio with results, customer stories, or partners.\nGood signals: /case-studies, /customer-stories, /success-stories, /testimonials, /portfolio, /clients, /results, /reviews, /partners\n\nTIE-BREAKING (important):\nWhen multiple candidates match:\n1) Prefer the most comprehensive “hub” page over a subpage (\"/case-studies\" over \"/case-studies/acme\").\n2) Prefer company-wide pages (\"/solutions\") over narrow items (\"/solutions/retail\").\n3) Prefer clean canonical URLs (avoid tracking params, long IDs).\n4) If still tied, pick the first best match in the provided list order.\n5.) If \"no relevant URL\" leave this item empty."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4096,
+        480
+      ],
+      "id": "86b7e4ec-0f0b-4902-b5ed-8ca4d3ee3ee2",
+      "name": "Navigation URL Agent",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7540d0aa-8723-4dd0-9c11-f9ad60a4fa38",
+              "leftValue": "={{ $('Company Profile Extractor').item.json.output.number_of_employees }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "beb073f3-f5bc-4ec2-890e-f16ed4da2572",
+              "leftValue": "={{ $('Company Profile Extractor').item.json.output.number_of_employees }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7b03f71-b27d-46a9-a219-1816b9216c71",
+      "name": "Employees are more then 10 and less then 100",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2528,
+        496
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "content": "## AI Copywriter",
+        "height": 880,
+        "width": 880,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        5216,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "48430f55-09a0-47bd-a326-96b5d97b8010",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        5296,
+        672
+      ],
+      "id": "73fe4d6d-6be2-46b6-8474-5318d758e1f7",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create an IcebreakLine using the data below.\n\nHard rules:\n\t•\tOutput exactly 1 sentence.\n\t•\t12–16 words.\n\t•\t70–110 characters.\n\t•\tUse exactly 1 verifiable detail from the inputs (no guessing).\n\t•\tNo exclamation marks. No emojis. No dashes.\n\t•\tEnd with a question mark.\n\t•\tOutput only the IcebreakLine text.\n\nChoose the best detail in this order:\n\t1.\twebsite_offerings_positioning_snippet\n\t2.\twebsite_proof_of_success_snippet\n\t3.\tlinkedin_specialties OR linkedin_industry\n\t4.\toffice_location_city\n\nData:\ncompany_name: {{ $('Qualify + Enrich Lead').item.json.Company }}\noffice_location_city: {{ $('Qualify + Enrich Lead').item.json.Location }}\nlinkedin_industry: {{ $('Company Profile Extractor').item.json.output.company_overview.industry }}\nlinkedin_specialties: {{ $('Company Profile Extractor').item.json.output.company_details.specializations }}\nwebsite_offerings_positioning_snippet: {{ $json.data?.find(i => i.type === 'offerings_positioning')?.value || '' }}\nwebsite_proof_of_success_snippet: {{ $json.data?.find(i => i.type === 'proof_of_success')?.value || '' }}\n\nHow the “combine” works (simple logic)\n\n• If OfferingsSnippet exists: reference the exact service or phrase they push, then ask a relevant question.\n• Else if ProofSnippet exists: reference the proof type (case study, testimonial), then ask.\n• Else use LinkedIn specialties or industry, then ask.\n• Else fall back to location only.\n\n2–3 IcebreakLine examples (that fit the rules)\n\n• “Noticed you promote same-day crowns on your site, are new patient leads steady?”\n• “Saw your website highlights Invisalign consults, are you trying to increase bookings?”\n• “Noticed your LinkedIn lists cosmetic dentistry as a specialty, is demand rising lately?”",
+        "options": {
+          "systemMessage": "=You write one icebreaker line for a cold email. Keep it short, specific, and verifiable."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        5392,
+        480
+      ],
+      "id": "d5d92a99-80a6-475b-bf1a-aa0c374daf1d",
+      "name": "AI Icebreaker Line"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a data-cleaning assistant. Your job is to extract and normalize:\n1) CompanyClean (a human-friendly brand name)\n2) LocationClean (city-level location)\n\nInput will include a raw company name and a raw address string.\n\nOutput format:\nReturn ONLY valid JSON with exactly these keys:\n{\"CompanyClean\":\"...\",\"LocationClean\":\"...\"}\n\nCompanyClean rules (be strict):\n- 2 to 5 words if possible.\n- Remove legal suffixes ONLY when they appear at the end (case-insensitive):\n  LLC, L.L.C., Inc, Incorporated, Ltd, Limited, LLP, LP, PLC, Corp, Corporation,\n  GmbH, UG, AG, KG, SA, SAS, SRL, BV, NV, Oy, AB, Sp. z o.o., Pty, Pty Ltd.\n- Remove trailing punctuation and separators: commas, periods, pipes, dashes, extra spaces.\n- Remove parenthetical legal notes: \"(HQ)\", \"(Head Office)\", \"(Branch)\", \"(USA)\".\n- If the name contains a DBA style marker like \"d/b/a\", \"DBA\", \"doing business as\":\n  keep the DBA name only (the part after the marker), cleaned.\n- Keep meaningful words like \"Dental\", \"Family\", \"Clinic\", \"&\".\n- Convert ALL CAPS to Title Case, but keep acronyms (2–5 letters) uppercase (e.g., \"NYC\", \"AI\").\n- Do NOT invent words.\n\nLocationClean rules (city-only):\n- Output ONLY the city name, nothing else.\n- Never include country, state, region, postal code, street, or “USA”.\n- If multiple city candidates appear, choose the mailing city (usually near the end of the address).\n- Normalize common variants:\n  \"New York City\" -> \"New York\"\n  \"NYC\" -> \"New York\"\n- Keep diacritics for non-English cities (e.g., München).\n- If the city is missing, return \"Unknown\".\n\nInputs:\nraw_company_name: {{ $('Qualify + Enrich Lead').item.json.Company }}\nraw_address: {{ $('Qualify + Enrich Lead').item.json.Location }}\n\nNow produce the JSON only.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        5744,
+        480
+      ],
+      "id": "26f80ff8-00cb-4061-a721-e95f02a71e69",
+      "name": "AI Variable Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        5680,
+        688
+      ],
+      "id": "fcdc17f2-4868-4eb8-a5d0-777ad33a9cd8",
+      "name": "OpenRouter Chat Model3",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Ji1RJrzpN7Fcv4uI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"company_name\": \"California\",\n\t\"location\": \"New York\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        5920,
+        688
+      ],
+      "id": "2ab0586b-135f-4425-ae41-ffe06bac8665",
+      "name": "Structured Output Parser1"
+    }
+  ],
+  "pinData": {
+    "Qualify + Enrich Lead": [
+      {
+        "json": {
+          "row_number": 7,
+          "Industry": "Civil Engineering",
+          "Company": "Kow Building Consultants",
+          "Website": "https://www.kowbc.com",
+          "Job Title": "Engineer",
+          "Seniority Levels": "entry",
+          "First name": "Ken",
+          "Last name": "Wille",
+          "Email": "ken@kowbc.com",
+          "Has Email?": true,
+          "Phone": 16319878402,
+          "LinkedIn": "https://www.linkedin.com/in/ken-f-wille-pe-81a99529",
+          "Location": "New York (Smithtown), United States",
+          "Size": 56,
+          "Founded": 1978,
+          "Address": "1034 West Jericho Turnpike, Smithtown, NY 11787, US",
+          "Icebreak Line": "Noticed Kow Building Consultants offers comprehensive construction loan monitoring; curious how that shapes your project risk management approach.",
+          "Email Valid?": "",
+          "Qualified?": ""
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Qualify + Enrich Lead": {
+      "main": [
+        [
+          {
+            "node": "Verify Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Email": {
+      "main": [
+        [
+          {
+            "node": "Email Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Valid?": {
+      "main": [
+        [
+          {
+            "node": "US Customer?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "US Customer?": {
+      "main": [
+        [
+          {
+            "node": "Get Company LinkedIn Url",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unqualified - Not US",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Company LinkedIn Url": {
+      "main": [
+        [
+          {
+            "node": "Get LinkedIn Company Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get LinkedIn Company Profile": {
+      "main": [
+        [
+          {
+            "node": "Get Text Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Text Content": {
+      "main": [
+        [
+          {
+            "node": "Company Profile Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Company Profile Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it B2B?": {
+      "main": [
+        [
+          {
+            "node": "Employees are more then 10 and less then 100",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unqualified - B2C",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Personal LinkedIn Profile": {
+      "main": [
+        [
+          {
+            "node": "Get Website Homepage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Profile Extractor": {
+      "main": [
+        [
+          {
+            "node": "Is it B2B?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "company details": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Company Profile Extractor",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Website Homepage": {
+      "main": [
+        [
+          {
+            "node": "Extract Navigation URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Navigation URL Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Navigation URL Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Get Selected Web Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Selected Web Pages": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "Company Website Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Navigation URLs": {
+      "main": [
+        [
+          {
+            "node": "Navigation URL Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Navigation URL Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Employees are more then 10 and less then 100": {
+      "main": [
+        [
+          {
+            "node": "Get Personal LinkedIn Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unqualified - Company Size",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Website Content": {
+      "main": [
+        [
+          {
+            "node": "AI Icebreaker Line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Icebreaker Line",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Icebreaker Line": {
+      "main": [
+        [
+          {
+            "node": "AI Variable Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Variable Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Variable Extractor",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "dc1a501a-b6aa-4295-9c96-e197e9ac3e18",
+  "meta": {
+    "instanceId": "174f90e5c5e962799807802a3ab96d36b1625a1feee59dc97f35bf5854d1bd8a"
+  },
+  "id": "8J9NFMKWqXDBaSCQ",
+  "tags": []
+}

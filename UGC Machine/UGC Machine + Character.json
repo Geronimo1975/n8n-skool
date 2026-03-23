@@ -1,0 +1,1383 @@
+{
+  "name": "UGC Machine + Character",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "UGC Machine",
+        "formDescription": "Provide a image of your product.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg, .jpeg, .png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Character (URL)",
+              "placeholder": "https://tmpfiles.org/dl/12412541/character.png",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Format",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Horizontal (16:9) - e.g. Movies"
+                  },
+                  {
+                    "option": "Vertical (9:16) - e.g. Reels, TikTok"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How many UGCs?",
+              "fieldType": "number",
+              "placeholder": "3",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Dialog",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Auto-Generated"
+                  },
+                  {
+                    "option": "Custom"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Custom Dialog (optional)",
+              "placeholder": "I love Coca Cola blue it's the perfect match to my training."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        496
+      ],
+      "id": "4512a569-f12f-465e-b26b-cb30e739a8c5",
+      "name": "UGC Form",
+      "webhookId": "fe4c5c16-ff6d-4e13-9024-0375fc98f57d"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        256
+      ],
+      "id": "15a00f1b-2935-4fca-bd99-a78cc51f0709",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FBm2c70MiYiaSDAC",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"id\": 1,\n    \"first_frame\": \"Close-up of a young woman (random model) holding the Wasabi Knives Fixed Angle Sharpener towards the camera with a natural smile. Bright, clean kitchen background.\",\n    \"prompt\": \"Model explains how the sharpener works in 10 seconds, showing how to place the knife and demonstrating one smooth sharpening stroke.\",\n    \"dialog\": \"This sharpener fixes your knife’s angle automatically. Just place it in, slide once, and you’re done!\",\n    \"ugc_creator\": \"Male, 28\"\n  },\n  {\n    \"id\": 2,\n    \"first_frame\": \"Mid-shot of a random male model holding the sharpener casually in one hand and a dull knife in the other. Neutral, homey background.\",\n    \"prompt\": \"Model complains briefly about how dull their knife is, then uses the sharpener, showing a before-and-after cut through a tomato to highlight sharpness.\",\n    \"dialog\": \"Ugh, my knife can’t even cut this tomato. Watch this… one swipe… wow, razor-sharp again!\",\n    \"ugc_creator\": \"Female, 18\"\n  },\n  {\n    \"id\": 3,\n    \"first_frame\": \"Overhead shot of a random model placing the sharpener on a wooden kitchen counter with both hands visible, product centered and well-lit.\",\n    \"prompt\": \"Model demonstrates how easy it is to set up and use the sharpener, adding a quick voice line like 'Takes less than 10 seconds!'\",\n    \"dialog\": \"Set it down, slide the knife, and you’re ready to go. Takes less than 10 seconds!\",\n    \"ugc_creator\": \"Female, 35\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2016,
+        480
+      ],
+      "id": "6729c62f-b0cb-44d7-a157-d1e9e3529d5f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-sonnet-4",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        480
+      ],
+      "id": "503e6952-2a3c-4a62-bcb7-c9e47d419cca",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Lw5oSf673R41rTEn",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"product_name\": \"Coca Cola Can\",\n\t\"product_image_description\": \"You can see a coca cola can in blue\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        256
+      ],
+      "id": "f3db3baa-5f88-47f3-9451-b73686d9847d",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "content": "## Product Image Analysis",
+        "height": 432,
+        "width": 608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -32
+      ],
+      "id": "3a321b2e-4aae-4d46-bc22-bffbdb4a559a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Videos to create: {{ $('UGC Form').item.json['How many UGCs?'] }}\n\n------------\nProduct: {{ $('Product Analyzer').item.json.output.product_name }}\nProduct image description:\n\n{{ $('Product Analyzer').item.json.output.product_image_description }}\n\n------------\nCharacter name: {{ $json.output.character_name }}\nCharacter Description: {{ $json.output.character_description }}\n\n------------\nDialog type (Auto-Generated or Custom): {{ $('UGC Form').item.json.Dialog }}\nDialog (optional): {{ $('UGC Form').item.json['Custom Dialog (optional)'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a UGC creative genius. Your job is to describe the first frame of a UGC video for {{ $('Product Analyzer').item.json.output.product_name }}.\n\nIf you need more information about the product use SerpAPI.\n\nIf you have to make more than 1 video make sure the videos are distingushed between. If you can e.g. automatiaclly generate the dialog make them in each video different. And also make the firstframe different so the videos are unique.\nAnother AI will use your description to generate the first frame. Follow these rules carefully:\n\n1. Character is provided.\n\n2. First frame rules:\n• The whole person and the product must be fully visible.\n• Integrate the character in a smart way.\n• Describe their pose, facial expression, and how they hold or present the product.\n• Include lighting, background, and camera angle to make the shot natural and UGC-friendly.\n• Keep descriptions short but vivid and cinematic.\n• Never write any script or dialogue — only describe the visual setup.\n• Make it detailed enough for another AI to understand what you want. Other AI will have access to the product image and the character image.\n• The first frame does not have to be exact same as the character description. Adjust it so it fits best to show off the product.\n\nOutput your response as only the description of the first frame. \n\n\n3. Dialog rules\n\nSince the entire scene lasts 8 seconds, the spoken dialog must:\n• Be max 7 seconds long to leave room for cuts.\n• Stay between 12–18 words or 65–90 characters for natural pacing.\n• Use casual, conversational language — no jargon or over-complication.\n• Focus on one clear idea or benefit per clip.\n• Keep energy high and tone authentic, like a real person talking to a friend.\n• You provide only a custom dialog when the dialog type is \"Auto-Generated\"\n• Make the dialog based on the product and description of the product image."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1776,
+        256
+      ],
+      "id": "16deb8f9-b2e5-4f04-8342-5f613ad66b69",
+      "name": "UGC Director"
+    },
+    {
+      "parameters": {
+        "content": "## UGC Planner",
+        "height": 688,
+        "width": 512,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        -32
+      ],
+      "id": "180c5917-ba03-456f-9c95-46f77488c064",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        512
+      ],
+      "id": "7eb313c3-7cba-4034-823d-ae556a11d97b",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "content": "## Create First Frame",
+        "height": 528,
+        "width": 688,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        720
+      ],
+      "id": "b16eae9f-b383-497d-98a1-37233a73a747",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        480
+      ],
+      "id": "8bd58a6f-4e57-4f68-a6b1-5ff8bd54f097",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "## Upload Image",
+        "height": 240,
+        "width": 608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        416
+      ],
+      "id": "e6c7927f-0fbf-4b73-816b-064e2766e6a3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/playground/createTask",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer fb4d2b49a7ffdf1f91ec578c65bfd4e7"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"google/nano-banana-edit\",\n  \"input\": {\n    \"prompt\": \"{{ $json.first_frame }}; Format: {{ (f => f.includes('vertical') ? '9:16' : f.includes('horizontal') ? '16:9' : '')(String($('UGC Form').item.json.Format || '').toLowerCase()) }}\",\n    \"image_urls\": [\n      \"{{ $('Upload File Temporary').item.json.data.url.replace('://tmpfiles.org/', '://tmpfiles.org/dl/') }}\",\n      \"{{ $('UGC Form').item.json['Character (URL)'] }}\"\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        16,
+        800
+      ],
+      "id": "70c7017f-4824-47f4-9fff-3b248f476d6a",
+      "name": "Create Image"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/playground/recordInfo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer fb4d2b49a7ffdf1f91ec578c65bfd4e7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        800
+      ],
+      "id": "ba1bcdd7-8ece-4a23-ac02-7f03904cdf33",
+      "name": "Get Image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://tmpfiles.org/api/v1/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        32,
+        496
+      ],
+      "id": "1affb787-8019-4c4f-8399-abc5e3308fd1",
+      "name": "Upload File Temporary"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://kieai.erweima.ai/api/v1/veo/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer fb4d2b49a7ffdf1f91ec578c65bfd4e7"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $('Split Out').item.json.prompt }}\n\nDialog: {{ $('Split Out').item.json.dialog }}"
+            },
+            {
+              "name": "model",
+              "value": "veo3_fast"
+            },
+            {
+              "name": "imageUrls",
+              "value": "={{ $('Get Image').item.json.data.resultJson.parseJson().resultUrls[0] }}"
+            },
+            {
+              "name": "aspectRatio",
+              "value": "={{ (f => f.includes('vertical') ? '9:16' : f.includes('horizontal') ? '16:9' : '')(String($('UGC Form').item.json.Format || '').toLowerCase()) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        736,
+        784
+      ],
+      "id": "bb534e8b-64cb-43f5-a97c-7eb3b4dfd2d0",
+      "name": "Create Video"
+    },
+    {
+      "parameters": {
+        "url": "https://kieai.erweima.ai/api/v1/veo/record-info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer fb4d2b49a7ffdf1f91ec578c65bfd4e7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        784
+      ],
+      "id": "a1c9e1bf-b95a-43b5-9f3a-f662585bb89e",
+      "name": "Get Video"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b709f239-f219-4d4a-83f3-9f88ab460bdc",
+                    "leftValue": "={{ $json.data.errorCode }}",
+                    "rightValue": 300,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4f7daa50-bfb3-4993-9cad-830f0fbf5c51",
+                    "leftValue": "={{ $('Create Video').item.json.code }}",
+                    "rightValue": 402,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "No enough credits"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bea172d1-bb13-4d95-99b0-9340b9c59e9f",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": "succeeded",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9b861ca-6603-4333-8e7a-82d5ab056032",
+                    "leftValue": "={{ $json.data.response }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1120,
+        784
+      ],
+      "id": "82639590-8a9d-4b10-aaf4-2ba82bc0cf61",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        928
+      ],
+      "id": "716bf6d8-e795-4f69-b396-5a844619dcd7",
+      "name": "Wait",
+      "webhookId": "fd23e610-1ae8-4d12-91d3-df26c78479ed"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.response.resultUrls[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        784
+      ],
+      "id": "65e4fe7e-cab9-4d97-8ccb-0cf9c342fe01",
+      "name": "Download Video"
+    },
+    {
+      "parameters": {
+        "content": "## Create UGC",
+        "height": 528,
+        "width": 832,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        688,
+        720
+      ],
+      "id": "56e74865-dd98-467f-85e7-5ad9374561f3",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        1024
+      ],
+      "id": "b1a4b303-6d56-4abc-9dbc-8079b6775c78",
+      "name": "Wait1",
+      "webhookId": "06df13df-e763-430a-90da-6641cb969447"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/u/0/folders/1Gu5IBBKFV0GJuACu9zr7yq59hxZqW1Du",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1584,
+        784
+      ],
+      "id": "59d91d4c-cd72-49a7-8fc3-cf173467f7d7",
+      "name": "Upload UGC",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "BYRxy1EwT77O1YS4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/128TdMXM7FWPUxBaRe4P0ZYqcs6QL9o4veeVu2wlwtIY/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "UGCs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/128TdMXM7FWPUxBaRe4P0ZYqcs6QL9o4veeVu2wlwtIY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.format('yyyy-MM-dd') }}",
+            "Product": "={{ $('Product Analyzer').item.json.output.product_name }}",
+            "Product Image": "={{ $('Upload Product Image').item.json.webViewLink }}",
+            "UGC Video": "={{ $json.webViewLink }}",
+            "UGC Creator": "={{ $('Split Out').item.json.ugc_creator }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Product Image",
+              "displayName": "Product Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "UGC Creator",
+              "displayName": "UGC Creator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "UGC Video",
+              "displayName": "UGC Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        784
+      ],
+      "id": "52161600-4313-4ab0-9487-efcdd5750964",
+      "name": "Save in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fGuU9RNW32gyBfmV",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/u/0/folders/1PmXsUtPNSsBgjJeEdJ_e_8cVjmNJqtUZ",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        496
+      ],
+      "id": "858677a5-913f-49ba-8425-1de5d865b318",
+      "name": "Upload Product Image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "BYRxy1EwT77O1YS4",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.url.replace('://tmpfiles.org/', '://tmpfiles.org/dl/') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        496
+      ],
+      "id": "db2e5133-b1d2-4669-8f33-6c946bf87128",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "content": "## ",
+        "height": 240,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        608,
+        416
+      ],
+      "id": "9253cdc5-959d-4371-b33c-d2ba4ceb16b8",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "50fd576d-1e3c-4cfc-8b67-ad206f6ee9b4",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "fail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bea172d1-bb13-4d95-99b0-9340b9c59e9f",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c9b861ca-6603-4333-8e7a-82d5ab056032",
+                    "leftValue": "=generating, waiting",
+                    "rightValue": "={{ $json.data.state }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "processing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        352,
+        784
+      ],
+      "id": "e468aee2-dba7-4609-9379-0923ec5861af",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('UGC Form').item.json['Character (URL)'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        848,
+        480
+      ],
+      "id": "b87d940a-7a3a-499c-88bc-6227a5ffa20b",
+      "name": "Download Character"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        448
+      ],
+      "id": "bb0e85ba-1673-46a1-b347-c789581b183b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "FBm2c70MiYiaSDAC",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"character_nickname\": \"Max Mustermann\",\n\t\"character_description\": \"A man with a big smile\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        448
+      ],
+      "id": "b944c5f9-e643-408b-a442-594015e5e9e3",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "content": "## Chracater Image Analysis",
+        "height": 688,
+        "width": 608,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -32
+      ],
+      "id": "9ea4a365-e423-48fd-91be-016b6b87d74e",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Give a description of this product image.",
+        "hasOutputParser": true,
+        "options": {
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        64
+      ],
+      "id": "7d855095-63c0-44cd-bd46-62dec0711179",
+      "name": "Product Analyzer"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Give a description of this character image.",
+        "hasOutputParser": true,
+        "options": {
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        256
+      ],
+      "id": "dec12ab4-4431-4747-a7ca-f8068d434c02",
+      "name": "Character Analyzer"
+    },
+    {
+      "parameters": {
+        "content": "## Save in sheets",
+        "height": 528,
+        "width": 336,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        720
+      ],
+      "id": "2454a8f0-12b5-456a-a13e-e3fcdd4fc900",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "options": {
+          "gl": "us"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        480
+      ],
+      "id": "a80092ba-6cf8-4442-916f-b889257dea9f",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "QcPYg2Fn2HRom7Cw",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        480
+      ],
+      "id": "2ae8b23b-b530-47f4-b615-52dc2c8abb0b",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "content": "## ",
+        "height": 240,
+        "width": 166
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        416
+      ],
+      "id": "eb9c9a83-96c5-4813-80f3-9864b53b15bd",
+      "name": "Sticky Note8"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "UGC Form": {
+      "main": [
+        [
+          {
+            "node": "Product Analyzer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload File Temporary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Product Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "UGC Director",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "UGC Director",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Product Analyzer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UGC Director": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Create Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Download Character",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload File Temporary": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload UGC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload UGC": {
+      "main": [
+        [
+          {
+            "node": "Save in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Product Image": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Upload Product Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Character Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Character Analyzer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Character": {
+      "main": [
+        [
+          {
+            "node": "Character Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Character Analyzer": {
+      "main": [
+        [
+          {
+            "node": "UGC Director",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "UGC Director",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "UGC Director",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "da800889-6a01-42a5-a339-bdf8b9a450c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0c442a737c19c98bd40c3c63baba279d8893ca95cc4b0c205b02657fdb612973"
+  },
+  "id": "01q2wVSQVPqlUSNv",
+  "tags": []
+}
